@@ -4,13 +4,13 @@ K.startPad = code => {
   document.body.className = 'pad';
   let pid = store.get('pid'); if (!pid) { pid = K.uid(); store.set('pid', pid); }
   let name = store.get('name') || '', ch = +(store.get('ch') || Math.floor(Math.random() * 8)), joined = false;
-  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, txt: null, cmd: { i: 0, v: '' }, in: 1 };
+  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, x2: 0, y2: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, txt: null, cmd: { i: 0, v: '' }, in: 1 };
   let tv = null, online = false, err = 0, key = '', listing = false, fxn = null, sent = 0;
   const send = () => { if (joined) net.publish(me); };
   const net = K.connect({ role: 'pad', code, id: pid, onStatus: (ok, c) => { online = ok; if (c) err = c; render(); }, onPeers: l => { tv = l.length ? l[0].s : null; render(); } });
   const cmd = v => { me.cmd = { i: me.cmd.i + 1, v }; send(); buzz(20); };
   const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
-  const E = K.esc, neutral = () => { me.x = me.y = 0; me.a = me.b = 0; };
+  const E = K.esc, neutral = () => { me.x = me.y = me.x2 = me.y2 = 0; me.a = me.b = 0; };
   const paint = () => app.querySelectorAll('.gi').forEach(c => K.portrait(c));
   const guy = c => '<canvas class="gi" width="120" height="140" data-c="' + c + '"></canvas>';
 
@@ -41,7 +41,7 @@ K.startPad = code => {
       const head = '<div class="mid">' + guy(mine.c) + '<h2>' + E(mine.n) + '</h2>';
       k = mine.c + '|' + v.k + '|' + [v.cap, v.rdy, v.r, v.g, v.pl].join();
       if (v.k === 'lobby') {
-        html = (v.cap ? '<div class="mid"><h2>' + E(mine.n) + '</h2>' : head) + '<p id="msg"></p>' + (v.cap && listing ? '<div class="menu"><button id="ls">Volver</button>' + K.cats().map(c => '<h3>' + c[0] + '</h3><div class="two sm">' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</div>').join('') + '</div>' : v.cap ? '<div class="menu"><button class="go" data-v="corona">La Corona</button><div class="two"><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="pal">Palabras</button><button data-v="todos">3 al azar</button><button id="ls" class="full">Elegir juego</button><button data-v="bot-">- Bot</button><button data-v="bot+">+ Bot</button></div></div>' : '<p>Cuando estén todos, arranca el primero que entró.</p>') + '</div>';
+        html = (v.cap ? '<div class="mid"><h2>' + E(mine.n) + '</h2>' : head) + '<p id="msg"></p>' + (v.cap && listing ? '<div class="menu"><button id="ls">Volver</button>' + K.cats().map(c => '<h3>' + c[0] + '</h3><div class="two sm">' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</div>').join('') + '</div>' : v.cap ? '<div class="menu"><button class="go" data-v="corona">La Corona</button><div class="two"><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="pal">Palabras</button><button data-v="des">Descontrol</button><button data-v="todos">3 al azar</button><button id="ls">Elegir juego</button><button data-v="bot-">- Bot</button><button data-v="bot+">+ Bot</button></div></div>' : '<p>Cuando estén todos, arranca el primero que entró.</p>') + '</div>';
         k += listing; wire = () => { const b = document.getElementById('ls'); if (b) b.onclick = () => { listing = !listing; render(); }; };
       } else if (v.k === 'intro') html = head + '<p class="bigp">' + K.games[v.g].info.how + '</p>' + (v.rdy ? '<p class="bigp">¡Listo! Mirá la tele.</p>' : '<button class="go" id="rdy">¡Listo!</button>') + '</div>';
       if (v.k === 'intro') wire = () => { const b = document.getElementById('rdy'); if (b) b.onclick = () => { me.na++; send(); buzz(20); }; };
@@ -83,8 +83,8 @@ K.startPad = code => {
       else if (v.k === 'ctl') {
         k += v.s + v.a + v.b + v.row;
         const btn = (id, l) => (l ? '<div class="act" id="' + id + '"><span>' + E(l.toUpperCase()) + '</span></div>' : '');
-        html = '<div class="ctl' + (v.s ? '' : ' nost') + (v.row ? ' lado' : '') + '">' + (v.s ? '<div id="zone"><div id="base"><div id="knob"></div></div></div>' : '') + '<div class="acts">' + btn('ba', v.a) + btn('bb', v.b) + '</div><p id="msg"></p></div>';
-        wire = () => { if (v.s) stick(); ['a', 'b'].forEach(q => { const b = document.getElementById('b' + q); if (b) press(b, q); }); };
+        html = '<div class="ctl' + (v.s ? '' : ' nost') + (v.row ? ' lado' : '') + '">' + (v.s ? '<div class="zones"><div id="zone"><div class="base"><div class="knob"></div></div></div>' + (v.s === 2 ? '<div id="zone2"><div class="base"><div class="knob"></div></div></div>' : '') + '</div>' : '') + '<div class="acts">' + btn('ba', v.a) + btn('bb', v.b) + '</div><p id="msg"></p></div>';
+        wire = () => { if (v.s) stick('zone', 'x', 'y'); if (v.s === 2) stick('zone2', 'x2', 'y2'); ['a', 'b'].forEach(q => { const b = document.getElementById('b' + q); if (b) press(b, q); }); };
       }
       document.body.classList.toggle('hot', !!v.hot);
       if (fxn !== null && mine.f[0] !== fxn) { const f = mine.f[1]; buzz(f === 'fall' ? [120, 60, 200] : f === 'hit' ? 70 : f === 'tip' ? [40, 40, 40] : [30, 50, 30]); document.body.classList.remove('fl-fall', 'fl-good', 'fl-hit'); void document.body.offsetWidth; document.body.classList.add('fl-' + f); }
@@ -104,8 +104,8 @@ K.startPad = code => {
     const up = e => { delete down[e.pointerId]; if (Object.keys(down).length) return; me[q] = 0; el.classList.remove('on'); send(); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, up));
   }
-  function stick() {
-    const z = document.getElementById('zone'), base = document.getElementById('base'), knob = document.getElementById('knob');
+  function stick(zid, kx, ky) {
+    const z = document.getElementById(zid), base = z.querySelector('.base'), knob = z.querySelector('.knob');
     let id = null, ox = 0, oy = 0; const R = 62;
     z.addEventListener('pointerdown', e => {
       if (id !== null) return; e.preventDefault(); id = e.pointerId; try { z.setPointerCapture(id); } catch (x) {}
@@ -114,9 +114,9 @@ K.startPad = code => {
     z.addEventListener('pointermove', e => {
       if (e.pointerId !== id) return; let x = e.clientX - ox, y = e.clientY - oy; const l = Math.hypot(x, y);
       if (l > R) { x *= R / l; y *= R / l; }
-      knob.style.transform = 'translate(' + x + 'px,' + y + 'px)'; me.x = Math.round(x / R * 100) / 100; me.y = Math.round(y / R * 100) / 100; send();
+      knob.style.transform = 'translate(' + x + 'px,' + y + 'px)'; me[kx] = Math.round(x / R * 100) / 100; me[ky] = Math.round(y / R * 100) / 100; send();
     });
-    const up = e => { if (e.pointerId !== id) return; id = null; me.x = me.y = 0; knob.style.transform = ''; base.classList.remove('on'); base.style.left = base.style.top = ''; send(); };
+    const up = e => { if (e.pointerId !== id) return; id = null; me[kx] = me[ky] = 0; knob.style.transform = ''; base.classList.remove('on'); base.style.left = base.style.top = ''; send(); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => z.addEventListener(t, up));
   }
   // Si suena el teléfono o cambian de app, que el personaje no quede corriendo solo.

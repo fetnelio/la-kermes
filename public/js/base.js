@@ -12,9 +12,9 @@
 //
 // p.in = { x, y, a, b, ta, tb }  ejes [-1,1]; a/b botón sostenido; ta/tb toques nuevos en este tick
 K.games = {}; K.order = [];
-K.cats = () => [['Supervivencia', 'surv'], ['Palabras', 'pal'], ['Olimpíadas', 'oly'], ['El Circo', 'circ'], ['Fiesta', '']].map(c => [c[0], K.order.filter(i => { const f = K.games[i].info; return c[1] ? f[c[1]] : !f.surv && !f.pal && !f.oly && !f.circ; })]);
+K.cats = () => [['Descontrol', 'des'], ['Supervivencia', 'surv'], ['Palabras', 'pal'], ['Olimpíadas', 'oly'], ['El Circo', 'circ'], ['Fiesta', '']].map(c => [c[0], K.order.filter(i => { const f = K.games[i].info; return c[1] ? f[c[1]] && (c[1] === 'des' || !f.des) : !f.des && !f.surv && !f.pal && !f.oly && !f.circ; })]);
 K.register = cls => { K.games[cls.info.id] = cls; K.order.push(cls.info.id); };
-K.neutral = () => ({ x: 0, y: 0, a: false, b: false, ta: 0, tb: 0, pick: null, txt: null });
+K.neutral = () => ({ x: 0, y: 0, x2: 0, y2: 0, a: false, b: false, ta: 0, tb: 0, pick: null, txt: null });
 
 K.BaseMinigame = class {
   constructor(players) {
@@ -117,7 +117,7 @@ K.BaseMinigame = class {
     if (this.time && this.info.time) K.panel(g, 728, 16, 144, 80, this.time < 10 ? K.C.rojo : K.C.noche, K.C.blanco, String(Math.ceil(this.time)), 48);
     let big = '';
     if (this.state === 'COUNTDOWN') big = String(Math.max(1, 3 - Math.floor(this.el)));
-    if (this.state === 'ACTIVE_GAMEPLAY' && this.el < 0.8 && !this.info.pal) big = '¡YA!';
+    if (this.state === 'ACTIVE_GAMEPLAY' && this.el < 0.8 && !this.info.pal && !this.micro) big = '¡YA!';
     if (this.state === 'FINISHED') big = '¡Terminó!';
     if (big) K.text(g, big, 800, 460, this.state === 'FINISHED' ? 128 : 192, K.C.amarillo, { stroke: K.C.noche });
   }

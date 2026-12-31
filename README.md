@@ -29,6 +29,7 @@ Si los celulares no conectan: el firewall de la compu tiene que permitir el puer
 - **Palabras**: El Tablero (preguntas por tema y valor, contesta el primero que toca), Letra por Letra, Tutti Frutti, su versión Bizarra (categorías de humor negro) y El Chamuyo (inventar definiciones). Las reglas están en `public/js/palabras.js` y las preguntas y palabras en `public/js/palabras-datos.js`: para sumar contenido alcanza con agregar renglones.
 - **Olimpíadas**: 5 pruebas al azar entre 8: 100 metros, vallas, largo, jabalina, natación, disco, tiro al plato y arco (`public/js/olimpo.js` y `olimpo2.js`). Los récords quedan guardados en el navegador de la tele.
 - **El Circo**: aros de fuego, cuerda floja, pelotas y trapecio (`public/js/circo.js`).
+- **Descontrol**: La Ráfaga y sus variantes Mortal (con vidas; también puede salir en La Corona) y Al Revés, con 17 microjuegos en `public/js/rafaga.js` (para sumar uno se agrega una entrada a `M`), y Siameses, fútbol con cuerpos de dos cabezas (`public/js/siameses.js`). Quien juega Siameses sin pareja recibe dos palancas en el celular.
 - **3 al azar** o cualquier juego suelto.
 
 En los juegos de supervivencia cada persona tiene 3 vidas (2 en la bomba). El que cae vuelve a los 1,6 s, parpadeando y sin poder perder otra vida por 2 s. Sin vidas, espera hasta el juego siguiente. Un juego nuevo de este tipo define `respawn(p)`.

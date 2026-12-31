@@ -47,7 +47,6 @@ input:focus,textarea:focus{outline:var(--px) solid var(--amarillo)}
 .menu{width:100%}.menu>*{width:100%;margin-top:14px}.menu .go{font-size:20px;padding:20px 8px}
 .menu h3{font-size:16px;color:var(--cielo);text-align:left}
 .two{display:grid;grid-template-columns:1fr 1fr;grid-gap:12px}
-.two .full{grid-column:1/-1}
 .two button{font-size:13px;padding:14px 4px}
 .chests{display:grid;grid-template-columns:1fr 1fr;grid-gap:14px;width:100%}
 .chests button{font-size:40px;padding:24px 0;background:var(--marron);border-color:var(--amarillo);--sombra:var(--cafe)}
@@ -69,9 +68,10 @@ textarea{font:700 22px/1.3 Baloo,sans-serif;resize:none}
 
 .ctl{height:100%;display:flex;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative;padding-top:52px}
 .ctl #msg{position:absolute;top:18px;left:0;right:0;text-align:center;font:400 16px Press,monospace;pointer-events:none;color:var(--amarillo)}
-#zone{flex:1.6;position:relative;touch-action:none}
-#base{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:var(--violeta);border:8px solid var(--gris)}
-#knob{position:absolute;left:37px;top:37px;width:80px;height:80px;border-radius:50%;background:var(--me);border:6px solid var(--blanco);box-shadow:0 6px 0 var(--noche)}
+.zones{flex:1.6;display:flex}
+#zone,#zone2{flex:1;position:relative;touch-action:none}#zone2{border-left:4px dashed var(--gris)}#zone2 .knob{background:var(--med)}
+.base{position:absolute;left:50%;top:50%;width:170px;height:170px;margin:-85px 0 0 -85px;border-radius:50%;background:var(--violeta);border:8px solid var(--gris)}
+.knob{position:absolute;left:37px;top:37px;width:80px;height:80px;border-radius:50%;background:var(--me);border:6px solid var(--blanco);box-shadow:0 6px 0 var(--noche)}
 .acts{flex:1;display:flex}
 .act{flex:1;margin:8px 8px 20px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 20px/1 Press,monospace;color:var(--blanco);border:var(--px) solid var(--blanco);touch-action:none}
 .act:only-child,.nost .act{font-size:26px}
@@ -81,7 +81,7 @@ textarea{font:700 22px/1.3 Baloo,sans-serif;resize:none}
 .nost .acts{flex-direction:column-reverse}.nost #ba{flex:2.2}
 .nost.lado .acts{flex-direction:row}.nost.lado #ba,.nost.lado #bb{flex:1}
 .pad.hot{background:var(--bordo)}
-@media (orientation:landscape){.ctl{flex-direction:row}#zone{flex:1}.acts,.nost .acts{flex-direction:row}.nost:not(.lado) #ba{flex:1.6}.pad .mid{max-width:680px}.chars{grid-template-columns:repeat(8,1fr)}.chests{grid-template-columns:repeat(3,1fr)}}
+@media (orientation:landscape){.ctl{flex-direction:row}.zones{flex:1}.acts,.nost .acts{flex-direction:row}.nost:not(.lado) #ba{flex:1.6}.pad .mid{max-width:680px}.chars{grid-template-columns:repeat(8,1fr)}.chests{grid-template-columns:repeat(3,1fr)}}
 .fl-fall::after,.fl-good::after,.fl-hit::after{content:"";position:fixed;top:0;left:0;right:0;bottom:0;pointer-events:none;background:var(--rojo);animation:fl .5s steps(4) forwards}
 .fl-good::after{background:var(--blanco)}
 @keyframes fl{from{opacity:.75}to{opacity:0}}
@@ -98,11 +98,11 @@ textarea{font:700 22px/1.3 Baloo,sans-serif;resize:none}
 .lead{font-size:36px;line-height:1.25}.sub{font-size:24px;line-height:1.3;color:var(--cielo)}.url{font-size:26px;color:var(--amarillo)}
 .code{font:400 64px/1.2 Press,monospace;color:var(--amarillo)}
 .join.list{display:block;left:60px;top:192px;width:1480px;height:536px;padding:6px 24px;z-index:2}
-.cat{display:flex;align-items:center;min-height:68px;border-top:4px solid var(--violeta)}.cat:first-child{border:0}
-.cat h3{width:270px;font-size:20px;flex:none;color:var(--cielo)}.cat p{flex:1}.cat button{padding:10px;margin:5px 6px}
+.cat{display:flex;align-items:center;min-height:60px;border-top:4px solid var(--violeta)}.cat:first-child{border:0}
+.cat h3{width:270px;font-size:20px;flex:none;color:var(--cielo)}.cat p{flex:1}.cat button{padding:9px;margin:4px 5px;font-size:14px}
 .btns{left:0;width:1600px;bottom:24px;text-align:center;white-space:nowrap}
 .btns div+div{margin-top:18px}
-.btns button{margin:0 6px;font-size:22px;padding:14px 13px;background:var(--rojo);--sombra:var(--noche)}
+.btns button{margin:0 5px;font-size:19px;padding:14px 13px;background:var(--rojo);--sombra:var(--noche)}
 .btns .b2{background:var(--azul)}.btns .b3{font-size:16px;padding:10px 12px;background:var(--violeta)}
 .card{left:260px;width:1080px;top:120px;padding:32px 52px;text-align:center}
 .card h2{font-size:56px;margin:12px 0 18px}

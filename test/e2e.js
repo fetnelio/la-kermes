@@ -88,6 +88,20 @@ const MOCK = () => {
         await pads[1].screenshot({ path: OUT + '/pad-bizarro-escribe.png' }); await tv.screenshot({ path: OUT + '/bizarro-escribe.png' }); await pads[1].click('.go'); await pads[0].waitForSelector('.vote', { timeout: 9000 }); await pads[0].click('.vote button'); await sleep(300);
         assert.strictEqual(await tv.evaluate(() => K.debug.players()[1].g.bad[0]), 1); await pads[0].screenshot({ path: OUT + '/pad-bizarro-vota.png' });
       }
+      else if (id === 'rafaga' || id === 'rafagareves' || id === 'rafagamortal') {
+        const force = (q, inv) => tv.evaluate(([q, inv]) => { const g = K.debug.game(); g.force = q; g.next(); g.r.inv = inv; g.sp = 1; g.w = 1.5; }, [q, inv]), wait = ok => tv.waitForFunction(ok => K.debug.players()[1].g.m.ok === ok, ok);
+        const live = () => tv.waitForFunction(() => K.debug.game().st === 'juega' && K.debug.game().w > 0.4), tap = async () => { await ev(pads[1], '#ba', 'pointerdown'); await sleep(40); await ev(pads[1], '#ba', 'pointerup'); await sleep(40); };
+        await force('globo', false); await tv.screenshot({ path: OUT + '/' + id + '-cartel.png' }); await live(); for (let i = 0; i < 12; i++) await tap(); await wait(true); // machacar infla
+        await force('pose', false); await live(); const d = await tv.evaluate(() => K.debug.game().r.d), q = [[-60, 0], [0, -60], [60, 0], [0, 60]][d]; await ev(pads[1], '#zone', 'pointerdown'); await ev(pads[1], '#zone', 'pointermove', q[0], q[1]); await wait(true); await ev(pads[1], '#zone', 'pointerup');
+        if (id !== 'rafagareves') { await force('nada', false); await live(); await tap(); await wait(false); } else { await force('nada', true); await live(); await tap(); await wait(true); }
+        if (id === 'rafagamortal') { await tv.waitForFunction(() => K.debug.players()[1].g.lives === 2); }
+      }
+      else if (id === 'siameses') {
+        assert.strictEqual((await pads[1].$$('#zone2')).length, 0); await ev(pads[1], '#zone', 'pointerdown'); await ev(pads[1], '#zone', 'pointermove', 60, 0); await sleep(150); assert(await tv.evaluate(() => K.debug.players()[1].in.x > 0.8), 'palanca 1'); await ev(pads[1], '#zone', 'pointerup');
+        await tv.evaluate(() => { K.debug.players()[1].g.two = true; }); await pads[1].waitForSelector('#zone2'); await ev(pads[1], '#zone2', 'pointerdown'); await ev(pads[1], '#zone2', 'pointermove', 0, 60); await sleep(150); assert(await tv.evaluate(() => { const i = K.debug.players()[1].in; return i.y2 > 0.8 && !i.x; }), 'palanca 2');
+        await ev(pads[1], '#ba', 'pointerdown'); await sleep(100); assert(await tv.evaluate(() => K.debug.players()[1].in.a), 'estirar'); await pads[1].screenshot({ path: OUT + '/pad-siameses-doble.png' }); await ev(pads[1], '#ba', 'pointerup'); await ev(pads[1], '#zone2', 'pointerup');
+        await tv.evaluate(() => { const g = K.debug.game(); g.ball.x = g.L + 5; g.ball.vx = 800; g.ball.y = 0; }); await tv.waitForFunction(() => K.debug.game().goals[0] === 1); await tv.evaluate(() => { K.debug.players()[1].g.two = false; });
+      }
       else if (id === 'chamuyo') {
         for (let i = 0; i < 3; i++) { await pads[i].waitForSelector('textarea'); await pads[i].fill('textarea', ['<i>Cosa</i> que se cuelga del techo para que no entren pájaros', 'Baile viejo', 'baile VIEJO.'][i]); if (!i) { await pads[0].screenshot({ path: OUT + '/pad-chamuyo-escribe.png' }); await tv.screenshot({ path: OUT + '/chamuyo-escribe.png' }); } await pads[i].click('.go'); }
         await pads[0].waitForSelector('.opts.c1', { timeout: 15000 }); assert.strictEqual(await tv.evaluate(() => K.debug.game().O.length), 4); await tv.screenshot({ path: OUT + '/chamuyo-vota.png' });
@@ -97,7 +111,7 @@ const MOCK = () => {
       }
       else if (id === 'luzroja') { const x0 = await tv.evaluate(() => K.debug.players()[1].g.X); for (let i = 0; i < 6; i++) { const s = i % 2 ? '#bb' : '#ba'; await ev(pads[1], s, 'pointerdown'); await sleep(40); await ev(pads[1], s, 'pointerup'); await sleep(60); } assert(await tv.evaluate(() => K.debug.players()[1].g.X) > x0 + 10, 'A/B hace correr'); }
       else { await ev(pads[1], '#zone', 'pointerdown'); await ev(pads[1], '#zone', 'pointermove', 60, 0); await sleep(150); const x = await tv.evaluate(() => K.debug.players()[1].in.x); assert(x > 0.8, id + ' palanca ' + x); if (id === 'bomba') { await ev(pads[1], '#ba', 'pointerdown'); await sleep(120); assert(await tv.evaluate(() => K.debug.players()[1].g.vy !== 0), 'salto'); await ev(pads[1], '#ba', 'pointerup'); } }
-      if (!/luzroja|botin|tablero|letras|tutti|bizarro|chamuyo/.test(id)) assert.strictEqual(await pads[1].evaluate(() => { const b = document.querySelector('#ba'); return b ? b.textContent : ''; }), await tv.evaluate(() => { const i = K.debug.game().info; return id_dead(i); function id_dead(i) { return K.debug.players()[1].g.alive ? (i.a || '').toUpperCase() : ''; } }), 'etiqueta de ' + id);
+      if (!/luzroja|botin|rafagamortal|tablero|letras|tutti|bizarro|chamuyo/.test(id)) assert.strictEqual(await pads[1].evaluate(() => { const b = document.querySelector('#ba'); return b ? b.textContent : ''; }), await tv.evaluate(() => { const i = K.debug.game().info; return id_dead(i); function id_dead(i) { return K.debug.players()[1].g.alive ? (i.a || '').toUpperCase() : ''; } }), 'etiqueta de ' + id);
       await pads[1].screenshot({ path: OUT + '/pad-' + id + '.png' }); await tv.screenshot({ path: OUT + '/play-' + id + '.png' });
       if (['plataforma', 'cosecha', 'memoria', 'bomba', 'paredones', 'crecida', 'aros', 'cuerda', 'pelotas'].indexOf(id) >= 0) await ev(pads[1], '#zone', 'pointerup');
       await sleep(id === 'cosecha' || id === 'memoria' ? 2600 : 600); await tv.screenshot({ path: OUT + '/play2-' + id + '.png' });

@@ -42,7 +42,7 @@ K.startTV = code => {
         }
         if (!p.online) { p.online = true; overlay(); }
         p.gone = 0;
-        p.in.x = K.num(s.x, -1, 1); p.in.y = K.num(s.y, -1, 1); p.in.a = !!s.a; p.in.b = !!s.b; p.in.pick = s.pick || null; p.in.txt = s.txt || null;
+        p.in.x = K.num(s.x, -1, 1); p.in.y = K.num(s.y, -1, 1); p.in.x2 = K.num(s.x2, -1, 1); p.in.y2 = K.num(s.y2, -1, 1); p.in.a = !!s.a; p.in.b = !!s.b; p.in.pick = s.pick || null; p.in.txt = s.txt || null;
         if (s.na !== p.na) { const d = s.na - p.na; p.in.ta += d > 0 && d < 9 ? d : 1; p.na = s.na; }
         if (s.nb !== p.nb) { p.nb = s.nb; p.in.tb++; }
         if (cmd.i !== p.ci) { p.ci = cmd.i; if (cmd.v) command(p, String(cmd.v)); }
@@ -56,7 +56,7 @@ K.startTV = code => {
     if (p && p !== captain()) return;
     if (phase === 'lobby') {
       if (v === 'bot+') addBot(); else if (v === 'bot-') subBot();
-      else if (v === 'todos') start(K.shuffle(K.order).slice(0, 3)); else if (v === 'oly') start(K.shuffle(ids('oly')).slice(0, 5), 'oly'); else if (v === 'circo') start(ids('circ'), 'circo'); else if (v === 'pal') start(ids('pal'), 'pal'); else if (v === 'corona') start(K.shuffle(ids('surv')).slice(0, 5), 'corona'); else if (K.order.indexOf(v) >= 0) start([v]);
+      else if (v === 'todos') start(K.shuffle(K.order).slice(0, 3)); else if (v === 'oly') start(K.shuffle(ids('oly')).slice(0, 5), 'oly'); else if (v === 'circo') start(ids('circ'), 'circo'); else if (v === 'pal') start(ids('pal'), 'pal'); else if (v === 'des') start(ids('des'), 'des'); else if (v === 'corona') start(K.shuffle(ids('surv')).slice(0, 5), 'corona'); else if (K.order.indexOf(v) >= 0) start([v]);
     } else if (phase === 'podium' && v === 'volver') go('lobby');
   };
   const ids = k => K.order.filter(i => K.games[i].info[k]);
@@ -89,7 +89,7 @@ K.startTV = code => {
       const left = joinUrl ? '<div class="qr">' + qrSvg(joinUrl) + '</div>' : '';
       h = '<h1 class="logo">La Kermés</h1>' + (listing ? '<div class="join list panel">' + K.cats().map(c => '<div class="cat"><h3>' + c[0] + '</h3><p>' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</p></div>').join('') + '</div>' : '<div class="join panel">' + left + '<div><p class="lead">' + (joinUrl ? 'Escaneá con el celu para jugar' : 'Abrí esta misma página en tu celu y elegí «Mi celu es el control»') + '</p>' +
         (K.isArtifact ? '<p class="sub">Cada celu tiene que haber iniciado sesión en Claude con una cuenta que tenga acceso.</p>' : '<p class="url">' + K.esc(joinUrl.replace(/^https?:\/\//, '').replace(/\/\?.*/, '')) + '</p><p class="sub">Sala</p><p class="code">' + K.esc(code) + '</p>') + '</div></div>') +
-        '<div class="btns"><div><button data-v="corona">La Corona</button><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="pal">Palabras</button><button data-v="todos">3 al azar</button><button class="b2" data-l="list">' + (listing ? 'Volver' : 'Elegir juego') + '</button></div><div>' +
+        '<div class="btns"><div><button data-v="corona">La Corona</button><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="pal">Palabras</button><button data-v="des">Descontrol</button><button data-v="todos">3 al azar</button><button class="b2" data-l="list">' + (listing ? 'Volver' : 'Elegir juego') + '</button></div><div>' +
         '<button class="b3" data-v="bot+">+ Bot</button><button class="b3" data-v="bot-">- Bot</button><button class="b3" data-l="kbd">' + (players.some(p => p.kbd) ? 'Sacar teclado' : 'Teclado') + '</button><button class="b3" data-l="full">Pantalla completa</button><button class="b3" data-l="mus">Música: ' + (K.musicOn ? 'sí' : 'no') + '</button></div></div>';
     } else if (phase === 'game' && game.state === 'INTRO_RULES') {
       const m = game.info;
@@ -111,7 +111,7 @@ K.startTV = code => {
   const keys = {};
   const kbd = () => players.filter(p => p.kbd)[0];
   const toggleKbd = () => { const p = kbd(); if (p) drop(p); else if (players.length < MAX) add({ pid: 'kbd' + K.uid(), kbd: true, char: -1, name: 'Teclado' }); };
-  const keyAxis = () => { const p = kbd(); if (!p) return; let x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); const l = Math.hypot(x, y) || 1; p.in.x = x / l; p.in.y = y / l; p.in.a = !!(keys[' '] || keys.z); p.in.b = !!keys.x; };
+  const keyAxis = () => { const p = kbd(); if (!p) return; let x = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), y = (keys.ArrowDown ? 1 : 0) - (keys.ArrowUp ? 1 : 0); const l = Math.hypot(x, y) || 1; p.in.x = x / l; p.in.y = y / l; p.in.x2 = (keys.d ? 1 : 0) - (keys.a ? 1 : 0); p.in.y2 = (keys.s ? 1 : 0) - (keys.w ? 1 : 0); p.in.a = !!(keys[' '] || keys.z); p.in.b = !!keys.x; };
   addEventListener('keydown', e => {
     if (phase === 'lobby' || phase === 'podium') return;
     if (/^Arrow|^ $/.test(e.key)) e.preventDefault();
