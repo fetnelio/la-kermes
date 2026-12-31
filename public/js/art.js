@@ -151,6 +151,7 @@ K.chars = [
     v.gain.setValueAtTime(slow ? 0.001 : vol, t); if (slow) v.gain.linearRampToValueAtTime(vol, t + dur * 0.3); v.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(q); q.connect(v); v.connect(ac.destination); s.start();
   };
   Object.assign(S, {
+    payada: () => [220, 330, 440, 523, 659, 523, 440, 330].forEach((f, i) => tone(f, f, 0.5, 'triangle', 0.12, i * 0.14)), robot: () => [180, 240, 160, 210, 150].forEach((f, i) => tone(f, f * 1.1, 0.1, 'square', 0.06, i * 0.16)),
     gun: () => { noise(0.35, 0.6, 1200); tone(180, 40, 0.2, 'square', 0.15); }, crowd: () => noise(2.4, 0.22, 900, true),
     shot: () => { noise(0.12, 0.35, 1800); tone(320, 60, 0.1, 'square', 0.1); },
     step: () => tone(150, 90, 0.04, 'square', 0.05), tick: () => tone(1200, 1200, 0.03, 'square', 0.05), jump: () => tone(300, 760, 0.15, 'square', 0.07),
@@ -172,5 +173,17 @@ K.chars = [
     mT = setInterval(() => { while (at < ac.currentTime + 0.25) { const w = at - ac.currentTime, i = step % 16, b = m.bass[i], l = m.L[Math.floor(step / 16) % 4 > 1 ? 1 : 0][i]; if (b !== '.') tone(hz(+b), hz(+b), d * 1.4, 'triangle', 0.09, w); if (l !== null) tone(hz(l), hz(l), d * 0.9, 'square', 0.022, w); step++; at += d; } }, 80);
   };
   K.crown = (g, x, y, s) => { g.fillStyle = K.C.amarillo; poly(g, [[x - s, y], [x - s * 1.1, y - s], [x - s * 0.5, y - s * 0.5], [x, y - s * 1.25], [x + s * 0.5, y - s * 0.5], [x + s * 1.1, y - s], [x + s, y]]); g.fillStyle = K.C.rojo; ell(g, x, y - s * 0.35, s * 0.16, s * 0.16); };
+  // Voz del gaucho robot. Sólo usa voces en castellano instaladas en el aparato: las remotas mandarían el texto a un servidor.
+  const Y = window.speechSynthesis; let habla = 0;
+  if (Y) try { Y.getVoices(); } catch (e) {} // algunos navegadores las cargan recién al pedirlas
+  K.voz = {
+    busy: () => !!habla, stop: () => { habla = 0; try { if (Y) Y.cancel(); } catch (e) {} },
+    say: s => { // false si no hay voz: el juego hace un ruidito y sigue
+      try {
+        if (!Y) return false; const L = Y.getVoices().filter(v => /^es/i.test(v.lang) && v.localService), v = L.filter(q => /AR|MX|US|419/.test(q.lang))[0] || L[0]; if (!v) return false;
+        Y.cancel(); const u = new SpeechSynthesisUtterance(s), id = Math.random() + 1; u.voice = v; u.lang = v.lang; u.pitch = 0.5; u.rate = 0.9; u.onstart = () => { habla = id; }; u.onend = u.onerror = () => { if (habla === id) habla = 0; }; K.voz.u = u; Y.speak(u); return true;
+      } catch (e) { return false; }
+    }
+  };
   K.sfx = n => { try { S[n](); } catch (e) {} };
 })();

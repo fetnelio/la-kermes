@@ -1,0 +1,8 @@
+// Revisa la rima y la métrica del jurado, y que las coplas de la casa cumplan: node test/versos.js
+const fs = require('fs'), vm = require('vm'), path = require('path'), assert = require('assert'), ctx = vm.createContext({ console });
+['config', 'estilo', 'base', 'palabras-datos', 'palabras', 'payadores'].forEach(f => vm.runInContext(fs.readFileSync(path.join(__dirname, '../public/js', f + '.js'), 'utf8'), ctx, { filename: f }));
+const K = vm.runInContext('K', ctx); let bad = 0;
+[['Acá me pongo a cantar', 8], ['al compás de la vigüela', 8], ['que el hombre que lo desvela', 8], ['una pena extraordinaria', 9], ['como el ave solitaria', 8], ['con el cantar se consuela', 8], ['el rey y la reina', 5], ['había un país', 6], ['pájaro', 2], ['', 0]].forEach(x => { if (K.metrica(x[0]) !== x[1]) { bad++; console.log('métrica', x, K.metrica(x[0])); } });
+[['vigüela', 'desvela', 2], ['cartel', 'papel', 2], ['tormenta', 'pimienta', 2], ['zapallo', 'rayo', 2], ['casa', 'mapa', 1], ['casa', 'perro', 0], ['luna', 'luna', 0], ['camión', 'corazón', 2], ['corazón', 'razón', 2], ['', 'x', 0]].forEach(x => { if (K.rima(x[0], x[1]) !== x[2]) { bad++; console.log('rima', x, K.rima(x[0], x[1])); } });
+K.coplas.forEach(c => { [c[0], c[1]].forEach(l => { const n = K.metrica(l.replace('{R}', 'Ana')); if (n < 7 || n > 9) { bad++; console.log(n, l); } }); c[3].split(', ').forEach(w => { if (K.rima(c[1], w) !== 2) { bad++; console.log('ayuda no rima', c[1], w); } }); c[4].forEach(h => { const n = K.metrica(h[1]); if (K.rima(c[1], h[1]) !== 2 || n < 7 || n > 9 || h[0].length > 22 || h[1].length > 44) { bad++; console.log('casa', n, K.rima(c[1], h[1]), h); } }); });
+assert.strictEqual(bad, 0); console.log('OK versos', K.coplas.length, 'coplas');

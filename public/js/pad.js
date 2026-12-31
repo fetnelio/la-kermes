@@ -77,8 +77,17 @@ K.startPad = code => {
       }
       else if (v.k === 'vote') { // marcar varias
         const on = {}; me.txt = null;
-        html = '<div class="mid"><h2>' + E(v.t) + '</h2><p>Tocá las que no valen.</p><div class="opts c2 vote">' + v.o.map((x, i) => '<button data-p="' + i + '">' + E(x) + '</button>').join('') + '</div></div>';
-        wire = () => app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const i = b.dataset.p; on[i] = !on[i]; b.classList.toggle('on', on[i]); me.txt = { r: v.r, s: Object.keys(on).filter(q => on[q]).map(Number) }; send(); buzz(20); }; });
+        html = '<div class="mid"><h2>' + E(v.t) + '</h2><p>' + E(v.p || 'Tocá las que no valen.') + '</p><div class="opts ' + (v.b ? 'c1 marca' : 'c2') + ' vote">' + v.o.map((x, i) => '<button data-p="' + i + '">' + E(x) + '</button>').join('') + '</div>' + (v.b ? '<button class="go" id="ok">' + E(v.b) + '</button>' : '') + '</div>';
+        wire = () => { const put = d => { me.txt = { r: v.r, s: Object.keys(on).filter(q => on[q]).map(Number), d }; send(); buzz(20); }, ok = document.getElementById('ok'); if (ok) ok.onclick = () => put(1); app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const i = b.dataset.p; on[i] = !on[i]; b.classList.toggle('on', on[i]); put(0); }; }); };
+      }
+      else if (v.k === 'verso') { // copla: un hueco y el último verso; el borrador viaja mientras se escribe
+        const old = me.txt && me.txt.r === v.r && Array.isArray(me.txt.s) ? me.txt.s : ['', ''], at = 'autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="off"';
+        html = '<form class="mid top verso"><h2>Copla contra ' + E(v.t) + '</h2><p>' + E(v.l[0]) + '<br>' + E(v.l[1]) + '<br>' + E(v.l[2]) + '…</p><input maxlength="22" ' + at + ' aria-label="Completá el verso" placeholder="completá" value="' + E(old[0]) + '"><input maxlength="44" ' + at + ' aria-label="Último verso" placeholder="y rematá la copla" value="' + E(old[1]) + '"><p class="pista">Para rimar: ' + E(v.h) + '</p><p id="cuenta"></p><button class="go" disabled>¡A cantar!</button></form>';
+        wire = () => {
+          const I = app.querySelectorAll('input'), b = app.querySelector('.go'), c = document.getElementById('cuenta');
+          const up = d => { const s = [I[0].value.trim(), I[1].value.trim()], n = K.metrica(s[1]); b.disabled = !s[0] || !s[1]; c.textContent = s[1] ? n + (n === 1 ? ' sílaba' : ' sílabas') + (K.rima(v.l[1], s[1]) ? ' y rima' : ', todavía no rima') : 'Buscá ocho sílabas'; me.txt = { r: v.r, s, d: d && !b.disabled ? 1 : 0 }; send(); };
+          I[0].oninput = I[1].oninput = () => up(0); I[0].onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); I[1].focus(); } }; app.querySelector('form').onsubmit = e => { e.preventDefault(); up(1); buzz(40); }; up(0); if (!old[0]) I[0].focus();
+        };
       }
       else if (v.k === 'nave') { // orden arriba, cuatro controles abajo; s guarda el estado de cada uno
         html = '<div class="nave"><p id="msg"></p><div class="mecha"><i></i></div><div class="tablero">' + v.o.map((c, i) => '<div class="con k' + c[1] + '"><b>' + E(c[0]) + '</b>' + (c[1] === 2 ? '<div>' + [1, 2, 3, 4].map(n => '<button data-i="' + i + '" data-n="' + n + '">' + n + '</button>').join('') + '</div>' : '<button data-i="' + i + '"></button>') + '</div>').join('') + '</div></div>';

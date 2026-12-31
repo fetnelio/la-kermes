@@ -3,7 +3,8 @@
 //   { k: 'opts', r, t, o: [..], c }  tocar una opción -> p.in.pick = { r, v }
 //   { k: 'txt', r, t, n }            escribir y mandar -> p.in.txt = { r, s, i }  (i: número de envío)
 //   { k: 'form', r, t, f: [..], n }  varios renglones, viajan mientras se escriben -> p.in.txt = { r, s: [..], d }
-//   { k: 'vote', r, t, o: [..] }     marcar varias -> p.in.txt = { r, s: [índices] }
+//   { k: 'vote', r, t, o: [..], p, b } marcar varias -> p.in.txt = { r, s: [índices], d }  (b: botón para confirmar)
+//   { k: 'verso', r, t, l: [3 versos], h } copla de Payadores -> p.in.txt = { r, s: [hueco, verso], d }
 (function () {
   K.norm = s => String(s || '').toLowerCase().replace(/ñ/g, '\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\u0001/g, 'ñ').replace(/[^a-z0-9ñ]/g, '');
   // Reparte sin repetir hasta agotar la lista; se acuerda entre partidas.
@@ -28,6 +29,8 @@
     // fila de personajes al pie: tick marca a los que ya jugaron
     cast(g, t, y, tick, say) { const n = this.ps.length; this.ps.forEach((p, i) => { const x = 800 + (i - (n - 1) / 2) * 300; this.guy(g, p, x, y, 100, t, {}); if (tick && tick(p)) { g.fillStyle = K.C.verde; g.fillRect(x + 44, y - 110, 36, 36); g.strokeStyle = K.C.blanco; g.lineWidth = 6; g.beginPath(); g.moveTo(x + 52, y - 92); g.lineTo(x + 59, y - 84); g.lineTo(x + 73, y - 100); g.stroke(); } const s = say && say(p); if (s) K.text(g, s, x, y - 150, 24, K.C.blanco, { stroke: K.C.noche }); }); }
   };
+
+  K.Palabra = Word; K.fresh = fresh; // las usan también La Biblioteca y los Payadores
 
   // ---------- El Tablero ----------
   K.register(class extends Word {

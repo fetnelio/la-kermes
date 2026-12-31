@@ -56,7 +56,7 @@ K.startTV = code => {
     if (p && p !== captain()) return;
     if (phase === 'lobby') {
       if (v === 'bot+') addBot(); else if (v === 'bot-') subBot();
-      else if (v === 'todos') start(K.shuffle(K.order).slice(0, 3)); else if (v === 'oly') start(K.shuffle(ids('oly')).slice(0, 5), 'oly'); else if (v === 'circo') start(ids('circ'), 'circo'); else if (v === 'pal') start(ids('pal'), 'pal'); else if (v === 'des') start(ids('des'), 'des'); else if (v === 'corona') start(K.shuffle(ids('surv')).slice(0, 5), 'corona'); else if (K.order.indexOf(v) >= 0) start([v]);
+      else if (v === 'todos') start(K.shuffle(K.order).slice(0, 3)); else if (v === 'oly') start(K.shuffle(ids('oly')).slice(0, 5), 'oly'); else if (v === 'circo') start(ids('circ'), 'circo'); else if (v === 'pal') start(ids('pal'), 'pal'); else if (v === 'des') start(K.shuffle(ids('des')).slice(0, 5), 'des'); else if (v === 'corona') start(K.shuffle(ids('surv')).slice(0, 5), 'corona'); else if (K.order.indexOf(v) >= 0) start([v]);
     } else if (phase === 'podium' && v === 'volver') go('lobby');
   };
   const ids = k => K.order.filter(i => K.games[i].info[k]);

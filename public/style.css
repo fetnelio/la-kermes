@@ -66,6 +66,10 @@ textarea{font:700 22px/1.3 Baloo,sans-serif;resize:none}
 .form h2 b{font-size:40px;color:var(--blanco)}.form label{width:100%;text-align:left;font-size:16px;color:var(--cielo)}
 .form.mid>*+*{margin-top:8px}.form input{padding:8px;font-size:18px}.form.largo input{font:700 18px/1.3 Baloo,sans-serif}.form input.no{border-color:var(--rojo)}.mid.form>.go{padding:14px}
 
+/* Payadores */
+.verso input{font:700 19px/1.3 Baloo,sans-serif;padding:12px 6px}
+.opts.marca button.on{text-decoration:none}
+.verso p{font-size:20px;line-height:1.45}.verso h2{font-size:20px}.verso .pista{color:var(--cielo);font-size:17px}#cuenta{color:var(--amarillo)}
 /* Nave Trucha: orden arriba y tablero de controles */
 .nave{height:100%;display:flex;flex-direction:column;padding:12px;touch-action:none;user-select:none;-webkit-user-select:none}
 .nave #msg{min-height:92px;display:flex;align-items:center;justify-content:center;text-align:center;font:400 20px/1.4 Press,monospace;color:var(--amarillo)}
