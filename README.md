@@ -46,3 +46,7 @@ Si los celulares no conectan: el firewall de la compu tiene que permitir el puer
     node test/e2e.js /tmp ws  # una tele y tres celulares emulados (necesita Playwright)
 
 La pista de El Botín viaja en el estado común: alguien con herramientas de desarrollo podría espiarla.
+
+## Licencia
+
+El código es [MIT](LICENSE). Lo que está en `public/vendor` conserva la suya: las tipografías Lilita One, Baloo 2 y Press Start 2P son SIL OFL 1.1 (textos incluidos en la carpeta) y `qrcode.js`, de Kazuhiko Arase, es MIT.

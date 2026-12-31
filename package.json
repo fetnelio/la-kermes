@@ -2,6 +2,7 @@
   "name": "la-kermes",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Juegos cortos para la tele, con el celular de cada uno como control",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },
