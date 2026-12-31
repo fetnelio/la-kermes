@@ -13,11 +13,7 @@
     const pick = K.shuffle(free).slice(0, n); try { localStorage.setItem('kermes-pal-' + key, JSON.stringify(used.concat(pick))); } catch (e) {}
     return pick.map(i => list[i]);
   };
-  // Parte un texto en renglones y lo centra en (x, y).
-  const wrap = (g, s, x, y, px, c, w, o) => {
-    const max = Math.floor(w / px), L = ['']; String(s).split(' ').forEach(p => { const l = L[L.length - 1]; if (l && l.length + 1 + p.length > max) L.push(p); else L[L.length - 1] = l ? l + ' ' + p : p; });
-    L.forEach((l, i) => K.text(g, l, x, y + (i - (L.length - 1) / 2) * px * 1.6, px, c, o)); return L.length;
-  };
+  const wrap = K.wrap;
   let serial = Date.now() % 1e6; // identifica cada paso, también entre partidas
   const Word = class extends K.BaseMinigame {
     setup() { this.st = ''; this.w = 0; this.r = 0; this.ps.forEach(p => { p.g.pts = 0; }); }

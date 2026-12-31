@@ -14,7 +14,7 @@
 K.games = {}; K.order = [];
 K.cats = () => [['Descontrol', 'des'], ['Supervivencia', 'surv'], ['Palabras', 'pal'], ['Olimpíadas', 'oly'], ['El Circo', 'circ'], ['Fiesta', '']].map(c => [c[0], K.order.filter(i => { const f = K.games[i].info; return c[1] ? f[c[1]] && (c[1] === 'des' || !f.des) : !f.des && !f.surv && !f.pal && !f.oly && !f.circ; })]);
 K.register = cls => { K.games[cls.info.id] = cls; K.order.push(cls.info.id); };
-K.neutral = () => ({ x: 0, y: 0, x2: 0, y2: 0, a: false, b: false, ta: 0, tb: 0, pick: null, txt: null });
+K.neutral = () => ({ x: 0, y: 0, x2: 0, y2: 0, a: false, b: false, ta: 0, tb: 0, pick: null, txt: null, nv: null });
 
 K.BaseMinigame = class {
   constructor(players) {
@@ -38,7 +38,7 @@ K.BaseMinigame = class {
     } else if (this.state === 'ACTIVE_GAMEPLAY') {
       if (this.time) this.time = Math.max(0, this.time - dt);
       if (this.info.surv) this.revive(dt);
-      this.ps.forEach(p => { if ((p.bot || (p.kbd && this.info.pal)) && p.g.alive) this.bot(p, dt); }); // el teclado de la tele no escribe: en Palabras juega solo
+      this.ps.forEach(p => { if ((p.bot || (p.kbd && (this.info.pal || this.info.celu))) && p.g.alive) this.bot(p, dt); }); // el teclado de la tele no escribe: en Palabras juega solo
       this.update(dt);
       this.pops.forEach(q => { q.t += dt; }); this.pops = this.pops.filter(q => q.t < 1.3);
     } else if (this.el > 1.5) this.done = true;

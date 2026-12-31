@@ -67,6 +67,11 @@ if (typeof document !== 'undefined') Object.keys(K.C).forEach(n => document.docu
     g.fillStyle = K.C.noche; g.fillRect(x + 8, y + 8, w, h); g.fillStyle = edge || K.C.blanco; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 4, y + 4, w - 8, h - 8);
     if (s) { while (px > 16 && s.length * px > w - 32) px -= 8; K.text(g, s, x + w / 2, y + h / 2 + 2, px, c || K.C.blanco); }
   };
+  // Parte un texto en renglones y lo centra en (x, y).
+  K.wrap = (g, s, x, y, px, c, w, o) => {
+    const max = Math.floor(w / px), L = ['']; String(s).split(' ').forEach(p => { const l = L[L.length - 1]; if (l && l.length + 1 + p.length > max) L.push(p); else L[L.length - 1] = l ? l + ' ' + p : p; });
+    L.forEach((l, i) => K.text(g, l, x, y + (i - (L.length - 1) / 2) * px * 1.6, px, c, o)); return L.length;
+  };
   K.heart = (g, x, y, on) => { g.fillStyle = on ? K.C.rojo : K.C.gris; [[4, 0, 8, 4], [16, 0, 8, 4], [0, 4, 28, 8], [4, 12, 20, 4], [8, 16, 12, 4], [12, 20, 4, 4]].forEach(r => g.fillRect(x + r[0], y + r[1], r[2], r[3])); };
   // Retrato pixelado para carteles y celulares.
   K.portrait = c => { c.width = 40; c.height = 47; const g = c.getContext('2d'); K.guy(g, 20, 44, 33, +c.dataset.c, { shadow: false }); K.snap(g, 40, 47); };

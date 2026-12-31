@@ -4,7 +4,7 @@ K.startPad = code => {
   document.body.className = 'pad';
   let pid = store.get('pid'); if (!pid) { pid = K.uid(); store.set('pid', pid); }
   let name = store.get('name') || '', ch = +(store.get('ch') || Math.floor(Math.random() * 8)), joined = false;
-  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, x2: 0, y2: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, txt: null, cmd: { i: 0, v: '' }, in: 1 };
+  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, x2: 0, y2: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, txt: null, nv: null, cmd: { i: 0, v: '' }, in: 1 };
   let tv = null, online = false, err = 0, key = '', listing = false, fxn = null, sent = 0;
   const send = () => { if (joined) net.publish(me); };
   const net = K.connect({ role: 'pad', code, id: pid, onStatus: (ok, c) => { online = ok; if (c) err = c; render(); }, onPeers: l => { tv = l.length ? l[0].s : null; render(); } });
@@ -80,6 +80,14 @@ K.startPad = code => {
         html = '<div class="mid"><h2>' + E(v.t) + '</h2><p>Tocá las que no valen.</p><div class="opts c2 vote">' + v.o.map((x, i) => '<button data-p="' + i + '">' + E(x) + '</button>').join('') + '</div></div>';
         wire = () => app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const i = b.dataset.p; on[i] = !on[i]; b.classList.toggle('on', on[i]); me.txt = { r: v.r, s: Object.keys(on).filter(q => on[q]).map(Number) }; send(); buzz(20); }; });
       }
+      else if (v.k === 'nave') { // orden arriba, cuatro controles abajo; s guarda el estado de cada uno
+        html = '<div class="nave"><p id="msg"></p><div class="mecha"><i></i></div><div class="tablero">' + v.o.map((c, i) => '<div class="con k' + c[1] + '"><b>' + E(c[0]) + '</b>' + (c[1] === 2 ? '<div>' + [1, 2, 3, 4].map(n => '<button data-i="' + i + '" data-n="' + n + '">' + n + '</button>').join('') + '</div>' : '<button data-i="' + i + '"></button>') + '</div>').join('') + '</div></div>';
+        wire = () => {
+          const s = v.o.map(c => c[2]); me.nv = { r: v.r, s };
+          const show = () => app.querySelectorAll('[data-i]').forEach(b => { const i = +b.dataset.i, k = v.o[i][1]; if (k === 1) { b.textContent = s[i] ? 'Prendido' : 'Apagado'; b.classList.toggle('on', !!s[i]); } else if (k === 2) b.classList.toggle('on', s[i] === +b.dataset.n); else b.textContent = '¡Dale!'; });
+          app.querySelectorAll('[data-i]').forEach(b => { b.onpointerdown = e => { e.preventDefault(); const i = +b.dataset.i, k = v.o[i][1]; s[i] = k === 1 ? 1 - s[i] : k === 2 ? +b.dataset.n : s[i] + 1; me.nv = { r: v.r, s: s.slice() }; show(); send(); buzz(15); }; }); show(); send();
+        };
+      }
       else if (v.k === 'ctl') {
         k += v.s + v.a + v.b + v.row;
         const btn = (id, l) => (l ? '<div class="act" id="' + id + '"><span>' + E(l.toUpperCase()) + '</span></div>' : '');
@@ -95,6 +103,7 @@ K.startPad = code => {
       key = k; app.innerHTML = html; paint(); wire();
       app.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => cmd(b.dataset.v); });
     }
+    const fu = app.querySelector('.mecha i'), nv = fu && mine && mine.v; if (nv && fu.dataset.q !== String(nv.q)) { fu.dataset.q = nv.q; fu.style.animation = 'none'; void fu.offsetWidth; fu.style.animation = nv.q ? 'mecha ' + nv.d + 's linear forwards' : 'none'; }
     const m = document.getElementById('msg'); if (m && m.textContent !== msg) m.textContent = msg;
   }
 
@@ -119,6 +128,9 @@ K.startPad = code => {
     const up = e => { if (e.pointerId !== id) return; id = null; me[kx] = me[ky] = 0; knob.style.transform = ''; base.classList.remove('on'); base.style.left = base.style.top = ''; send(); };
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => z.addEventListener(t, up));
   }
+  // Que no se apague la pantalla mientras el celu espera en la mesa. Sólo existe en páginas https.
+  const awake = () => { try { if (joined && navigator.wakeLock && !document.hidden) navigator.wakeLock.request('screen').catch(() => {}); } catch (e) {} };
+  document.addEventListener('visibilitychange', awake); app.addEventListener('submit', () => setTimeout(awake, 100));
   // Si suena el teléfono o cambian de app, que el personaje no quede corriendo solo.
   document.addEventListener('visibilitychange', () => { if (document.hidden) { neutral(); send(); } });
   document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });

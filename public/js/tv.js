@@ -42,7 +42,7 @@ K.startTV = code => {
         }
         if (!p.online) { p.online = true; overlay(); }
         p.gone = 0;
-        p.in.x = K.num(s.x, -1, 1); p.in.y = K.num(s.y, -1, 1); p.in.x2 = K.num(s.x2, -1, 1); p.in.y2 = K.num(s.y2, -1, 1); p.in.a = !!s.a; p.in.b = !!s.b; p.in.pick = s.pick || null; p.in.txt = s.txt || null;
+        p.in.x = K.num(s.x, -1, 1); p.in.y = K.num(s.y, -1, 1); p.in.x2 = K.num(s.x2, -1, 1); p.in.y2 = K.num(s.y2, -1, 1); p.in.a = !!s.a; p.in.b = !!s.b; p.in.pick = s.pick || null; p.in.txt = s.txt || null; p.in.nv = s.nv || null;
         if (s.na !== p.na) { const d = s.na - p.na; p.in.ta += d > 0 && d < 9 ? d : 1; p.na = s.na; }
         if (s.nb !== p.nb) { p.nb = s.nb; p.in.tb++; }
         if (cmd.i !== p.ci) { p.ci = cmd.i; if (cmd.v) command(p, String(cmd.v)); }
@@ -72,7 +72,7 @@ K.startTV = code => {
       const top = Math.max.apply(null, players.map(p => p.pts)); players.forEach(p => { p.crown = top > 0 && p.pts === top; });
       gid = queue.shift(); roster = players.slice(); game = new K.games[gid](roster); shown = game.state; K.music(''); if (game.info.oly) K.sfx('fanfare'); else K.music(game.info.music || ''); }
     if (ph === 'results') {
-      ranks = game.results().map(e => ({ p: roster.filter(q => q.pid === e.playerId)[0], place: e.rank, pts: [5, 3, 2, 1][e.rank - 1] * (last() ? 2 : 1), note: e.note }));
+      ranks = game.results().map(e => ({ p: roster.filter(q => q.pid === e.playerId)[0], place: e.rank, pts: (e.pts || [5, 3, 2, 1][e.rank - 1]) * (last() ? 2 : 1), note: e.note }));
       ranks.forEach(e => { e.p.pts += e.pts; e.p.won = e.pts; }); K.music(''); K.sfx('win');
     }
     if (ph === 'podium') { K.sfx('win'); confetti = []; for (let i = 0; i < 140; i++) confetti.push({ x: K.rnd(0, 1600), y: K.rnd(-900, 0), v: K.rnd(140, 340), c: K.chars[i % 7].c, r: K.rnd(0, 6) }); }
@@ -93,7 +93,7 @@ K.startTV = code => {
         '<button class="b3" data-v="bot+">+ Bot</button><button class="b3" data-v="bot-">- Bot</button><button class="b3" data-l="kbd">' + (players.some(p => p.kbd) ? 'Sacar teclado' : 'Teclado') + '</button><button class="b3" data-l="full">Pantalla completa</button><button class="b3" data-l="mus">Música: ' + (K.musicOn ? 'sí' : 'no') + '</button></div></div>';
     } else if (phase === 'game' && game.state === 'INTRO_RULES') {
       const m = game.info;
-      h = '<div class="card panel"><p class="sub">' + (last() ? (rounds > 5 ? '¡Empate! Desempate por la corona' : 'Última ronda por la corona: ¡vale doble!') : total > 1 ? 'Juego ' + (total - queue.length) + ' de ' + total : 'Partida suelta') + '</p><h2>' + m.title + '</h2><p class="lead">' + m.rule + '</p><p class="how">' + m.how + '</p>' + (kbd() ? '<p class="sub">' + (m.pal ? 'Desde el teclado no se escribe: en este juego juega solo. Z para arrancar.</p>' : 'Teclado: flechas, Z = ' + (m.a || 'A') + ', X = ' + (m.b || 'B') + ', números para elegir cofre. Z para arrancar.</p>') : '') + '</div>';
+      h = '<div class="card panel"><p class="sub">' + (last() ? (rounds > 5 ? '¡Empate! Desempate por la corona' : 'Última ronda por la corona: ¡vale doble!') : total > 1 ? 'Juego ' + (total - queue.length) + ' de ' + total : 'Partida suelta') + '</p><h2>' + m.title + '</h2><p class="lead">' + m.rule + '</p><p class="how">' + m.how + '</p>' + (kbd() ? '<p class="sub">' + (m.pal || m.celu ? 'Este juego necesita un celular: el del teclado juega solo. Z para arrancar.</p>' : 'Teclado: flechas, Z = ' + (m.a || 'A') + ', X = ' + (m.b || 'B') + ', números para elegir cofre. Z para arrancar.</p>') : '') + '</div>';
     } else if (phase === 'results') {
       h = '<div class="card wide panel"><h2>' + game.info.title + '</h2><div class="rows">' + ranks.map(e => '<div class="row"><b class="num">' + e.place + 'º</b>' + guyImg(e.p.char) + '<span class="nm">' + K.esc(e.p.name) + '</span><span class="nt">' + K.esc(e.note) + '</span><strong>' + '+' + e.pts + '</strong></div>').join('') + '</div></div>';
     } else if (phase === 'podium') {
