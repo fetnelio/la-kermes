@@ -20,12 +20,12 @@ K.Circus = class extends K.Olympic {
   note(p) { return p.g.res === null ? 'llegó al ' + Math.floor(p.g.X / this.info.len * 100) + '%' : super.note(p); }
   view(p) { const v = super.view(p); v.s = this.info.stick ? 1 : 0; return v; }
   stands(t, cam) {
-    const R = this.R; for (let i = 0; i < 26; i++) { const x = ((i * 16 - cam[0] * 2) % 416 + 416) % 416 - 16; R(i % 2 ? '#e63946' : '#fff2d0', x, 36, 16, 12); R(i % 2 ? '#e63946' : '#fff2d0', x + 2, 48, 12, 2); R(i % 2 ? '#e63946' : '#fff2d0', x + 5, 50, 6, 1); }
-    for (let i = 0; i < 40; i++) R((i + Math.floor(t * 5)) % 3 ? '#ffc21a' : '#fff', i * 10 + 3, 34, 3, 2);
+    const R = this.R; for (let i = 0; i < 26; i++) { const x = ((i * 16 - cam[0] * 2) % 416 + 416) % 416 - 16; R(i % 2 ? K.C.rojo : K.C.crema, x, 36, 16, 12); R(i % 2 ? K.C.rojo : K.C.crema, x + 2, 48, 12, 2); R(i % 2 ? K.C.rojo : K.C.crema, x + 5, 50, 6, 1); }
+    for (let i = 0; i < 40; i++) R((i + Math.floor(t * 5)) % 3 ? K.C.amarillo : K.C.blanco, i * 10 + 3, 34, 3, 2);
   }
-  ring(p, y, H, cam, S, floor) { const R = this.R; R('#1b2f80', 0, y, 400, H); for (let i = 0; i < 24; i++) { const x = ((i * 19 - cam * S * 0.4) % 440 + 440) % 440 - 20; R('#2a45a8', x, y, 6, H); } if (floor) { R('#c4682a', 0, y + H - floor, 400, floor); R('#e89a50', 0, y + H - floor, 400, 1); }
-    for (let d = 10; d < this.info.len; d += 10) this.T.push([String(this.info.len - d), (d - cam) * S, y + H - 4, 16, '#ffe0b0', 'center']);
-    const g = (this.info.len - cam) * S; R('#ffc21a', g + 6, y + H - 14, 26, 14); R('#e63946', g + 6, y + H - 14, 26, 3); this.T.push(['META', g + 19, y + H - 6, 16, '#4a2460', 'center']); }
+  ring(p, y, H, cam, S, floor) { const R = this.R; R(K.C.violeta, 0, y, 400, H); for (let i = 0; i < 24; i++) { const x = ((i * 19 - cam * S * 0.4) % 440 + 440) % 440 - 20; R(K.C.morado, x, y, 6, H); } if (floor) { R(K.C.cuero, 0, y + H - floor, 400, floor); R(K.C.piel, 0, y + H - floor, 400, 1); }
+    for (let d = 10; d < this.info.len; d += 10) this.T.push([String(this.info.len - d), (d - cam) * S, y + H - 4, 16, K.C.crema, 'center']);
+    const g = (this.info.len - cam) * S; R(K.C.amarillo, g + 6, y + H - 14, 26, 14); R(K.C.rojo, g + 6, y + H - 14, 26, 3); this.T.push(['META', g + 19, y + H - 6, 16, K.C.violeta, 'center']); }
 };
 K.register(class extends K.Circus {
   static get info() { return { id: 'aros', circ: 1, music: 'circo', title: 'Aros de Fuego', rule: 'A lomo de león: atravesá los aros y saltá los braseros sin quemarte.', how: 'Palanca a la derecha: más rápido. A la izquierda: frenás. SALTAR en el momento justo.', a: 'SALTAR', stick: true, len: 90, low: 1, q: 22, rec: { v: 14, n: 'Beto' } }; }
@@ -38,10 +38,10 @@ K.register(class extends K.Circus {
   }
   lane(p, y, H, cam, t) {
     const S = 8, R = this.R, m = p.g, f = y + H - 9; this.ring(p, y, H, cam, S, 9);
-    const fire = (x, b) => { for (let i = 0; i < 3; i++) { const h = 3 + (Math.floor(t * 12 + i * 3 + x) % 3) * 2; R(i % 2 ? '#ffd02a' : '#ff5a1a', x - 4 + i * 3, b - h, 3, h); } };
-    const hoops = front => this.ob.forEach(o => { const x = Math.round((this.ox(o) - cam) * S); if (x < -20 || x > 420) return; if (!o.hoop) { if (front) { R('#7a4a22', x - 5, f - 5, 11, 6); R('#ffc21a', x - 5, f - 4, 11, 1); fire(x + 1, f - 5); } return; } const cy = f - 21, r = 13; for (let a = 0; a < 28; a++) { const c = Math.cos(a / 28 * 6.283), s = Math.sin(a / 28 * 6.283); if ((c > 0) !== front) continue; R((a + Math.floor(t * 10)) % 3 ? '#ff5a1a' : '#ffd02a', x + c * 6 - 1, cy + s * r - 1, 3, 3); } if (front) R('#8a8a9a', x, cy + r, 2, 21 - r); });
-    hoops(false); const x = (m.X - cam) * S, z = m.z * 10, b = f - z, s = Math.sin(m.ph * 2) * 3, burn = m.stun, c = burn ? '#5a4030' : '#e89a3c';
-    if (!(m.safe && !m.stun && Math.sin(t * 40) > 0)) { R('rgba(0,0,0,.35)', x - 11, f, 22, 2); [[-9, s], [-5, -s], [5, s], [8, -s]].forEach(l => R(c, x + l[0] + (z ? Math.sign(l[0]) * 3 : l[1] * 0.6), b - 5, 3, 5)); R(c, x - 11, b - 11, 21, 7); R(c, x - 15, b - 13 + s * 0.4, 4, 2); R('#8a4a16', x - 17, b - 14 + s * 0.4, 3, 3); this.man(x - 2, b - 1, p.char, 'ride', 0); R(burn ? '#2a1a10' : '#8a4a16', x + 6, b - 16, 9, 12); R(c, x + 9, b - 14, 8, 8); R('#1d1330', x + 13, b - 12, 2, 2); R('#fff', x + 15, b - 9, 3, 2); }
+    const fire = (x, b) => { for (let i = 0; i < 3; i++) { const h = 3 + (Math.floor(t * 12 + i * 3 + x) % 3) * 2; R(i % 2 ? K.C.amarillo : K.C.naranja, x - 4 + i * 3, b - h, 3, h); } };
+    const hoops = front => this.ob.forEach(o => { const x = Math.round((this.ox(o) - cam) * S); if (x < -20 || x > 420) return; if (!o.hoop) { if (front) { R(K.C.marron, x - 5, f - 5, 11, 6); R(K.C.amarillo, x - 5, f - 4, 11, 1); fire(x + 1, f - 5); } return; } const cy = f - 21, r = 13; for (let a = 0; a < 28; a++) { const c = Math.cos(a / 28 * 6.283), s = Math.sin(a / 28 * 6.283); if ((c > 0) !== front) continue; R((a + Math.floor(t * 10)) % 3 ? K.C.naranja : K.C.amarillo, x + c * 6 - 1, cy + s * r - 1, 3, 3); } if (front) R(K.C.gris, x, cy + r, 2, 21 - r); });
+    hoops(false); const x = (m.X - cam) * S, z = m.z * 10, b = f - z, s = Math.sin(m.ph * 2) * 3, burn = m.stun, c = burn ? K.C.cafe : K.C.mostaza;
+    if (!(m.safe && !m.stun && Math.sin(t * 40) > 0)) { R('rgba(0,0,0,.35)', x - 11, f, 22, 2); [[-9, s], [-5, -s], [5, s], [8, -s]].forEach(l => R(c, x + l[0] + (z ? Math.sign(l[0]) * 3 : l[1] * 0.6), b - 5, 3, 5)); R(c, x - 11, b - 11, 21, 7); R(c, x - 15, b - 13 + s * 0.4, 4, 2); R(K.C.marron, x - 17, b - 14 + s * 0.4, 3, 3); this.man(x - 2, b - 1, p.char, 'ride', 0); R(burn ? K.C.noche : K.C.marron, x + 6, b - 16, 9, 12); R(c, x + 9, b - 14, 8, 8); R(K.C.noche, x + 13, b - 12, 2, 2); R(K.C.blanco, x + 15, b - 9, 3, 2); }
     hoops(true);
   }
 });
@@ -58,10 +58,10 @@ K.register(class extends K.Circus {
     if (!m.safe && m.z < 0.35 && this.mk.some(o => Math.abs(o.x - o.v * this.el - m.X) < 0.45)) this.hurt(p, 2, '¡Mono!');
   }
   lane(p, y, H, cam, t) {
-    const S = 8, R = this.R, m = p.g, f = y + H - 11; this.ring(p, y, H, cam, S, 0); R('#fff2d0', 0, f + 1, 400, 2); for (let i = 0; i < 50; i++) R('#5a78d8', i * 8, y + H - 4 + (i % 2), 6, 1);
-    this.mk.forEach(o => { const x = (o.x - o.v * this.el - cam) * S, c = o.v > 2 ? '#5bd0f0' : '#8a4a16'; if (x < -10 || x > 410) return; const s = Math.sin(t * 14 + o.x) * 2; R(c, x - 4, f - 8, 9, 7); R(c, x - 6, f - 12, 7, 6); R('#f2c89c', x - 6, f - 10, 4, 3); R('#1d1330', x - 5, f - 11, 1, 1); R(c, x - 3 + s, f - 1, 2, 2); R(c, x + 3 - s, f - 1, 2, 2); R(c, x + 5, f - 11, 2, 5); });
+    const S = 8, R = this.R, m = p.g, f = y + H - 11; this.ring(p, y, H, cam, S, 0); R(K.C.crema, 0, f + 1, 400, 2); for (let i = 0; i < 50; i++) R(K.C.azul, i * 8, y + H - 4 + (i % 2), 6, 1);
+    this.mk.forEach(o => { const x = (o.x - o.v * this.el - cam) * S, c = o.v > 2 ? K.C.cielo : K.C.marron; if (x < -10 || x > 410) return; const s = Math.sin(t * 14 + o.x) * 2; R(c, x - 4, f - 8, 9, 7); R(c, x - 6, f - 12, 7, 6); R(K.C.piel, x - 6, f - 10, 4, 3); R(K.C.noche, x - 5, f - 11, 1, 1); R(c, x - 3 + s, f - 1, 2, 2); R(c, x + 3 - s, f - 1, 2, 2); R(c, x + 5, f - 11, 2, 5); });
     const x = (m.X - cam) * S, fall = m.stun && m.down ? 1 - m.stun : 0, z = m.z * 9, b = f - z + fall * 10; if (m.safe && !m.stun && Math.sin(t * 40) > 0) return;
-    const a = m.tilt; this.man(x + a * 4, b, p.char, m.stun ? 'jump' : 'run', m.ph); for (let i = -15; i <= 15; i++) R(Math.abs(a) > 0.65 ? '#e63946' : '#ffc21a', x + a * 4 + i, b - 13 + i * a * 0.55, 1, 2); this.R('#000', 160, y + 3, 80, 5); R('#36ff5a', 192, y + 4, 16, 3); R('#fff', 199 + K.clamp(a, -1, 1) * 37, y + 2, 3, 7);
+    const a = m.tilt; this.man(x + a * 4, b, p.char, m.stun ? 'jump' : 'run', m.ph); for (let i = -15; i <= 15; i++) R(Math.abs(a) > 0.65 ? K.C.rojo : K.C.amarillo, x + a * 4 + i, b - 13 + i * a * 0.55, 1, 2); this.R(K.C.noche, 160, y + 3, 80, 5); R(K.C.lima, 192, y + 4, 16, 3); R(K.C.blanco, 199 + K.clamp(a, -1, 1) * 37, y + 2, 3, 7);
   }
 });
 K.register(class extends K.Circus {
@@ -81,7 +81,7 @@ K.register(class extends K.Circus {
   }
   lane(p, y, H, cam, t) {
     const S = 8, R = this.R, m = p.g, f = y + H - 6; this.ring(p, y, H, cam, S, 6);
-    const ball = (x, i) => { const q = Math.round((x - cam) * S), c = ['#e63946', '#2f7de1', '#36b04a', '#9450d6'][i % 4]; if (q < -10 || q > 410) return; for (let k = -6; k <= 6; k++) { const w = Math.round(Math.sqrt(42 - k * k)); R(c, q - w, f - 6 + k, w * 2, 1); } R('#fff', q + Math.cos(x * 1.2) * 4 - 1, f - 7 + Math.sin(x * 1.2) * 4, 3, 3); };
+    const ball = (x, i) => { const q = Math.round((x - cam) * S), c = [K.C.rojo, K.C.azul, K.C.verde, K.C.lila][i % 4]; if (q < -10 || q > 410) return; for (let k = -6; k <= 6; k++) { const w = Math.round(Math.sqrt(42 - k * k)); R(c, q - w, f - 6 + k, w * 2, 1); } R(K.C.blanco, q + Math.cos(x * 1.2) * 4 - 1, f - 7 + Math.sin(x * 1.2) * 4, 3, 3); };
     m.b.forEach((o, i) => ball(o.x, Math.round(o.v * 40))); if (m.own && m.res === null) ball(m.own.x, 1); if (m.safe && !m.stun && Math.sin(t * 40) > 0) return;
     this.man((m.X - cam) * S, m.stun ? f : m.res !== null ? f - 8 : f - 12 - m.z * 7, p.char, m.stun ? 'sit' : m.res !== null ? 'win' : m.z ? 'jump' : 'run', m.res !== null ? t * 8 : m.ph);
   }
@@ -113,8 +113,8 @@ K.register(class extends K.Circus {
   camera() { return this.ps.map(p => Math.max(-6, Math.min((p.g.fly ? p.g.X : p.g.on * this.D) - 14, this.info.len - 40))); }
   lane(p, y, H, cam, t) {
     const S = 9, V = Math.min(4.2, H / 10), R = this.R, m = p.g, q = this.q, T = y + 1; this.ring(p, y, H, cam, S, 0); const e = this.state === 'ACTIVE_GAMEPLAY' || this.state === 'FINISHED' ? this.el : 0, tt = this.state === 'FINISHED' ? this.endEl || 0 : e; if (this.state === 'ACTIVE_GAMEPLAY') this.endEl = this.el;
-    for (let i = 0; i < 60; i++) R(i % 2 ? '#5a78d8' : '#8fa8f0', i * 7, y + H - 5 + i % 2, 6, 1);
-    for (let i = 0; i < 8; i++) { const b = this.bar(i, tt), x0 = (i * this.D - cam) * S, x1 = (b[0] - cam) * S, y1 = T - b[1] * V; if (x0 < -40 || x0 > 440) continue; q.strokeStyle = '#fff2d0'; q.lineWidth = 1; q.beginPath(); q.moveTo(x0 - 4, T); q.lineTo(x1 - 4, y1); q.moveTo(x0 + 4, T); q.lineTo(x1 + 4, y1); q.stroke(); R('#ffc21a', x1 - 6, y1 - 1, 12, 2); }
+    for (let i = 0; i < 60; i++) R(i % 2 ? K.C.azul : K.C.cielo, i * 7, y + H - 5 + i % 2, 6, 1);
+    for (let i = 0; i < 8; i++) { const b = this.bar(i, tt), x0 = (i * this.D - cam) * S, x1 = (b[0] - cam) * S, y1 = T - b[1] * V; if (x0 < -40 || x0 > 440) continue; q.strokeStyle = K.C.crema; q.lineWidth = 1; q.beginPath(); q.moveTo(x0 - 4, T); q.lineTo(x1 - 4, y1); q.moveTo(x0 + 4, T); q.lineTo(x1 + 4, y1); q.stroke(); R(K.C.amarillo, x1 - 6, y1 - 1, 12, 2); }
     const x = ((m.fly || m.res !== null ? m.X : this.bar(m.on, tt)[0]) - cam) * S, yy = T - (m.fly ? m.y : this.bar(m.on, tt)[1]) * V;
     if (m.res !== null) this.man(x + 18, y + H - 14, p.char, 'win', t * 8); else this.man(x, m.stun ? y + H - 5 : yy + (m.fly ? 20 : 25), p.char, m.stun ? 'sit' : m.fly ? 'jump' : 'hang', t * 6);
   }

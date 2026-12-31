@@ -5,7 +5,7 @@
 // Un juego nuevo hereda, define `static get info()` y sobreescribe:
 //   setup()        posiciones iniciales (el estado propio de cada jugador va en p.g)
 //   update(dt)     reglas; termina llamando a this.end()
-//   render(g, t)   dibujo en un lienzo de 1600x900
+//   render(g, t)   dibujo en coordenadas de 1600x900; K.screen lo pasa a píxeles y a la paleta
 //   bot(p, dt)     opcional: escribe p.in como si fuera un celular
 //   rankKey(p)     número mayor = mejor puesto; iguales = empate
 //   hudScore(p), note(p), view(p)  opcionales
@@ -50,7 +50,7 @@ K.BaseMinigame = class {
   haunts(dt) {
     this.ps.filter(p => !p.g.alive).concat(this.ghosts).forEach(p => {
       const m = p.g; m.hcd = Math.max(0, (m.hcd === undefined ? 2 : m.hcd) - dt);
-      if (!m.hcd && (p.bot ? Math.random() < dt * 0.25 : p.in.ta || p.in.tb)) { m.hcd = 4; const s = this.haunt(p); this.pop(800, 200, '¡' + p.name + ': ' + s + '!', K.chars[p.char].c); K.sfx('ghost'); }
+      if (!m.hcd && (p.bot ? Math.random() < dt * 0.25 : p.in.ta || p.in.tb)) { m.hcd = 4; const s = this.haunt(p); this.pop(800, 200, '¡' + p.name + ': ' + s + '!', K.C.blanco); K.sfx('ghost'); }
     });
   }
   end() { if (this.state === 'ACTIVE_GAMEPLAY') { this.to('FINISHED'); K.sfx('end'); } }
@@ -85,7 +85,7 @@ K.BaseMinigame = class {
   guy(g, p, x, y, h, t, o) {
     const m = p.g; o = o || {};
     K.guy(g, x, y, h, p.char, Object.assign({ t, run: Math.min(1, Math.hypot(m.vx || 0, m.vy || 0) / 200), face: m.dx < 0 ? -1 : 1, mood: m.stun ? 'ko' : '' }, o));
-    if (!o.noName) K.text(g, p.name, x, y + 20, 24, '#fff', { stroke: '#4a2460' });
+    if (!o.noName) K.text(g, p.name, x, y + 20, 16, K.C.blanco, { stroke: K.C.noche });
   }
   // --- por defecto ---
   setup() {} begin() {} bot() {}
@@ -94,28 +94,26 @@ K.BaseMinigame = class {
   note(p) { return p.g.alive ? 'quedó en pie' : 'cayó'; }
   view(p) {
     if (!p.g.alive) return this.haunt ? { k: 'ctl', s: 0, a: '', b: '¡Molestar!', dead: 1, m: p.g.hcd ? 'Cargando travesura…' : '¡Dale!' } : { k: 'look', m: 'Quedaste afuera. ¡Alentá!' };
-    return { k: 'ctl', s: this.info.stick ? 1 : 0, a: this.info.a || '', b: this.info.b || '', m: '' };
+    return { k: 'ctl', s: this.info.stick ? 1 : 0, a: this.info.a || '', b: this.info.b || '', row: this.info.row, m: '' };
   }
   // --- dibujo común ---
   draw(g) {
     this.render(g, this.anim);
-    if (this.info.surv && this.state === 'ACTIVE_GAMEPLAY' && this.alive().length === 2 && this.ps.length > 2) { g.fillStyle = '#e63946'; K.rr(g, 660, 104, 280, 48, 22); g.fill(); K.text(g, '¡Quedan dos!', 800, 129, 32, '#fff'); }
-    this.pops.forEach(q => { g.globalAlpha = Math.max(0, 1 - q.t / 1.3); K.text(g, q.s, q.x, q.y - q.t * 60, 46, q.c, { stroke: '#4a2460' }); g.globalAlpha = 1; });
+    if (this.info.surv && this.state === 'ACTIVE_GAMEPLAY' && this.alive().length === 2 && this.ps.length > 2) K.panel(g, 620, 112, 360, 52, K.C.rojo, K.C.blanco, '¡Quedan dos!', 24);
+    this.pops.forEach(q => { g.globalAlpha = Math.max(0, 1 - q.t / 1.3); K.text(g, q.s, q.x, q.y - q.t * 60, q.s.length > 24 ? 24 : 32, q.c, { stroke: K.C.noche }); g.globalAlpha = 1; });
     const n = this.ps.length;
     this.ps.forEach((p, i) => {
-      const x = i < 2 ? 24 + i * 270 : 1576 - (n - i) * 270 + 10;
-      g.globalAlpha = p.g.alive ? 1 : 0.55; g.fillStyle = K.chars[p.char].c; K.rr(g, x, 20, 258, 66, 24); g.fill();
-      g.fillStyle = '#fff'; K.rr(g, x + 5, 25, 248, 56, 20); g.fill();
-      K.guy(g, x + 36, 77, 46, p.char, { shadow: false, mood: p.g.alive ? '' : 'ko' });
-      K.text(g, p.name, x + 68, 43, 23, '#4a2460', { align: 'left' }); K.text(g, String(this.hudScore(p)), x + 68, 66, 20, '#7a5a90', { align: 'left' });
-      g.globalAlpha = 1;
+      const x = i < 2 ? 24 + i * 292 : 1576 - (n - i) * 292 + 12, on = p.g.alive, k = K.chars[p.char];
+      K.panel(g, x, 20, 272, 72, on ? K.C.noche : K.C.gris, on ? k.c : K.C.noche);
+      g.fillStyle = K.C.plata; g.fillRect(x + 8, 28, 56, 56); K.guy(g, x + 36, 80, 44, p.char, { shadow: false, mood: on ? '' : 'ko' });
+      K.text(g, p.name, x + 76, 44, p.name.length > 7 ? 16 : 24, on ? K.C.blanco : K.C.noche, { align: 'left' }); K.text(g, String(this.hudScore(p)), x + 76, 73, 16, on ? K.C.amarillo : K.C.noche, { align: 'left' });
     });
-    if (this.time && this.info.time) { g.fillStyle = this.time < 10 ? '#e63946' : '#4a2460'; K.rr(g, 730, 16, 140, 80, 28); g.fill(); K.text(g, String(Math.ceil(this.time)), 800, 58, 58, '#fff'); }
+    if (this.time && this.info.time) K.panel(g, 728, 16, 144, 80, this.time < 10 ? K.C.rojo : K.C.noche, K.C.blanco, String(Math.ceil(this.time)), 48);
     let big = '';
     if (this.state === 'COUNTDOWN') big = String(Math.max(1, 3 - Math.floor(this.el)));
     if (this.state === 'ACTIVE_GAMEPLAY' && this.el < 0.8) big = '¡YA!';
     if (this.state === 'FINISHED') big = '¡Terminó!';
-    if (big) K.text(g, big, 800, 450, this.state === 'FINISHED' ? 170 : 260, '#ffc21a', { stroke: '#4a2460', w: 36 });
+    if (big) K.text(g, big, 800, 460, this.state === 'FINISHED' ? 128 : 192, K.C.amarillo, { stroke: K.C.noche });
   }
 };
 K.INTRO_TIME = 8; // la spec pide 3 s; en una tele, con gente leyendo, no alcanza. Se saltea con A.

@@ -49,9 +49,9 @@ K.register(class extends K.BaseMinigame {
       let x = cx + q.x, y = cy + q.y * T; g.globalAlpha = 1;
       if (q.st === 'CAIDA') { if (q.t > 0.8) return; y += q.t * q.t * 700; g.globalAlpha = 1 - q.t / 0.8; }
       if (q.st === 'AGRIETADA') x += Math.sin(t * 60) * 3 * q.t;
-      const c = q.st === 'INTACTA' ? '#ffd257' : '#ff7a1a';
-      g.fillStyle = q.st === 'INTACTA' ? '#c98a12' : '#a83c08'; hex(x, y + 26, 0.95); g.fill(); g.fillRect(x - S * 0.823, y - S * 0.3, S * 1.645, S * 0.62); g.fillStyle = c; hex(x, y, 0.95); g.fill();
-      if (q.st !== 'INTACTA') { g.strokeStyle = '#5c1f04'; g.lineWidth = 5; g.beginPath(); g.moveTo(x - 45, y - 12); g.lineTo(x - 14, y + 4); g.lineTo(x + 6, y - 10); g.lineTo(x + 46, y + 12); g.moveTo(x - 14, y + 4); g.lineTo(x - 22, y + 30); g.moveTo(x + 6, y - 10); g.lineTo(x + 16, y - 34); g.stroke(); }
+      const c = q.st === 'INTACTA' ? K.C.arena : K.C.naranja;
+      g.fillStyle = q.st === 'INTACTA' ? K.C.mostaza : K.C.ladrillo; hex(x, y + 26, 0.95); g.fill(); g.fillRect(x - S * 0.823, y - S * 0.3, S * 1.645, S * 0.62); g.fillStyle = c; hex(x, y, 0.95); g.fill();
+      if (q.st !== 'INTACTA') { g.strokeStyle = K.C.cafe; g.lineWidth = 5; g.beginPath(); g.moveTo(x - 45, y - 12); g.lineTo(x - 14, y + 4); g.lineTo(x + 6, y - 10); g.lineTo(x + 46, y + 12); g.moveTo(x - 14, y + 4); g.lineTo(x - 22, y + 30); g.moveTo(x + 6, y - 10); g.lineTo(x + 16, y - 34); g.stroke(); }
       g.globalAlpha = 1;
     });
     this.alive().sort((a, b) => a.g.y - b.g.y).forEach(guy); this.ps.filter(p => !p.g.alive && p.g.y >= -120).forEach(guy);

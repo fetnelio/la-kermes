@@ -89,21 +89,21 @@ K.startTV = code => {
     let h = '';
     if (phase === 'lobby') {
       const left = joinUrl ? '<div class="qr">' + qrSvg(joinUrl) + '</div>' : '';
-      h = '<h1 class="logo">La Kermés</h1>' + (listing ? '<div class="join list">' + K.cats().map(c => '<div class="cat"><b>' + c[0] + '</b><p>' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</p></div>').join('') + '</div>' : '<div class="join">' + left + '<div><p class="lead">' + (joinUrl ? 'Escaneá con el celu para jugar' : 'Abrí esta misma página en tu celu y elegí «Mi celu es el control»') + '</p>' +
+      h = '<h1 class="logo">La Kermés</h1>' + (listing ? '<div class="join list panel">' + K.cats().map(c => '<div class="cat"><h3>' + c[0] + '</h3><p>' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</p></div>').join('') + '</div>' : '<div class="join panel">' + left + '<div><p class="lead">' + (joinUrl ? 'Escaneá con el celu para jugar' : 'Abrí esta misma página en tu celu y elegí «Mi celu es el control»') + '</p>' +
         (K.isArtifact ? '<p class="sub">Cada celu tiene que haber iniciado sesión en Claude con una cuenta que tenga acceso.</p>' : '<p class="url">' + K.esc(joinUrl.replace(/^https?:\/\//, '').replace(/\/\?.*/, '')) + '</p><p class="sub">Sala</p><p class="code">' + K.esc(code) + '</p>') + '</div></div>') +
-        '<div class="btns"><div><button data-v="corona">La Corona</button><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="todos">3 al azar</button>' +
-        '<button class="b3" data-v="bot+">+ Bot</button><button class="b3" data-v="bot-">− Bot</button><button class="b3" data-l="kbd">' + (players.some(p => p.kbd) ? 'Sacar teclado' : 'Teclado') + '</button><button class="b3" data-l="full">Pantalla completa</button><button class="b3" data-l="mus">Música: ' + (K.musicOn ? 'sí' : 'no') + '</button><button class="b2" data-l="list">' + (listing ? 'Volver' : 'Elegir juego') + '</button></div></div>';
+        '<div class="btns"><div><button data-v="corona">La Corona</button><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="todos">3 al azar</button><button class="b2" data-l="list">' + (listing ? 'Volver' : 'Elegir juego') + '</button></div><div>' +
+        '<button class="b3" data-v="bot+">+ Bot</button><button class="b3" data-v="bot-">- Bot</button><button class="b3" data-l="kbd">' + (players.some(p => p.kbd) ? 'Sacar teclado' : 'Teclado') + '</button><button class="b3" data-l="full">Pantalla completa</button><button class="b3" data-l="mus">Música: ' + (K.musicOn ? 'sí' : 'no') + '</button></div></div>';
     } else if (phase === 'game' && game.state === 'INTRO_RULES') {
       const m = game.info;
-      h = '<div class="card' + (m.oly || m.circ ? ' retro' : '') + '"><p class="sub">' + (mode === 'corona' ? (roster.length === 2 ? '¡Final por la corona!' : 'Ronda ' + rounds + ' · quedan ' + roster.length) : total > 1 ? 'Juego ' + (total - queue.length) + ' de ' + total : 'Partida suelta') + '</p><h2>' + m.title + '</h2><p class="lead">' + m.rule + '</p><p class="how">' + m.how + '</p>' + (kbd() ? '<p class="sub">Teclado: flechas, Z = ' + (m.a || 'A') + ', X = ' + (m.b || 'B') + ', números para elegir cofre. Z para arrancar.</p>' : '') + '</div>';
+      h = '<div class="card panel"><p class="sub">' + (mode === 'corona' ? (roster.length === 2 ? '¡Final por la corona!' : 'Ronda ' + rounds + ' · quedan ' + roster.length) : total > 1 ? 'Juego ' + (total - queue.length) + ' de ' + total : 'Partida suelta') + '</p><h2>' + m.title + '</h2><p class="lead">' + m.rule + '</p><p class="how">' + m.how + '</p>' + (kbd() ? '<p class="sub">Teclado: flechas, Z = ' + (m.a || 'A') + ', X = ' + (m.b || 'B') + ', números para elegir cofre. Z para arrancar.</p>' : '') + '</div>';
     } else if (phase === 'results') {
-      h = '<div class="card wide' + (game.info.oly || game.info.circ ? ' retro' : '') + '"><h2>' + game.info.title + '</h2><div class="rows">' + ranks.map(e => '<div class="row' + (e.cut ? ' cut' : '') + '"><b>' + e.place + 'º</b>' + guyImg(e.p.char) + '<span class="nm">' + K.esc(e.p.name) + '</span><span class="nt">' + K.esc(e.note) + '</span><strong>' + (mode === 'corona' ? (e.cut ? '¡Eliminado!' : 'Sigue') : '+' + e.pts) + '</strong></div>').join('') + '</div></div>';
+      h = '<div class="card wide panel"><h2>' + game.info.title + '</h2><div class="rows">' + ranks.map(e => '<div class="row' + (e.cut ? ' cut' : '') + '"><b class="num">' + e.place + 'º</b>' + guyImg(e.p.char) + '<span class="nm">' + K.esc(e.p.name) + '</span><span class="nt">' + K.esc(e.note) + '</span><strong>' + (mode === 'corona' ? (e.cut ? '¡Eliminado!' : 'Sigue') : '+' + e.pts) + '</strong></div>').join('') + '</div></div>';
     } else if (phase === 'podium') {
       const s = standings(), w = s.filter(e => e.place === 1).map(e => e.p.name);
       h = '<h1 class="logo pod">' + (w.length > 1 ? '¡Empate! ' : '¡Ganó ') + K.esc(w.join(' y ')) + (w.length > 1 ? '' : mode === 'corona' ? ' la corona!' : '!') + '</h1><div class="btns"><button data-v="volver">Otra vuelta</button></div>';
     }
     ov.innerHTML = h;
-    ov.querySelectorAll('.gi').forEach(c => K.guy(c.getContext('2d'), 60, 132, 100, +c.dataset.c, {}));
+    ov.querySelectorAll('.gi').forEach(c => K.portrait(c));
     ov.querySelectorAll('button').forEach(b => { b.onclick = () => { K.audioOn(); if (b.dataset.v) command(null, b.dataset.v); else if (b.dataset.l === 'kbd') toggleKbd(); else if (b.dataset.l === 'list') { listing = !listing; overlay(); } else if (b.dataset.l === 'mus') { K.musicOn = !K.musicOn; overlay(); } else full(); }; });
   }
   function qrSvg(u) { const q = qrcode(0, 'M'); q.addData(u); q.make(); return q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
@@ -148,16 +148,17 @@ K.startTV = code => {
     else if (phase === 'results' && el > 7) go((mode === 'corona' ? inShow().filter(p => p.online).length > 1 && rounds < 10 : queue.length) ? 'game' : 'podium');
     if (phase !== 'game') players.forEach(p => { p.in.ta = p.in.tb = 0; });
   };
-  const line = (y, h) => { const L = phase === 'game' ? roster : players, n = L.length; L.forEach((p, i) => { const x = 800 + (i - (n - 1) / 2) * Math.min(230, 1400 / Math.max(1, n)); K.guy(g, x, y, h, p.char, { t: clock, alpha: p.online ? 1 : 0.35 }); K.text(g, p.name, x, y + 28, 28, '#fff', { stroke: '#4a2460' }); if (phase === 'game' && p.ready && !p.bot) K.text(g, '¡Listo!', x, y - h * 1.35, 26, '#36b04a', { stroke: '#fff' }); }); };
-  const draw = () => {
+  const line = (g, y, h) => { const L = phase === 'game' ? roster : players, n = L.length; L.forEach((p, i) => { const x = 800 + (i - (n - 1) / 2) * Math.min(230, 1400 / Math.max(1, n)); K.guy(g, x, y, h, p.char, { t: clock, alpha: p.online ? 1 : 0.35 }); K.text(g, p.name, x, y + 28, 24, K.C.blanco, { stroke: K.C.noche }); if (phase === 'game' && p.ready && !p.bot) K.text(g, '¡Listo!', x, y - h * 1.35, 24, K.C.verde, { stroke: K.C.blanco }); }); };
+  const draw = () => K.screen(g, paint);
+  const paint = g => {
     if (phase === 'game' && game.state !== 'INTRO_RULES') return game.draw(g);
     K.scene(g, 'lobby');
-    if (phase === 'lobby') { line(655, 100); if (!players.length) K.text(g, '¿Quién viene?', 800, 680, 46, '#fff', { stroke: '#4a2460' }); }
-    else if (phase === 'game') line(800, 120);
+    if (phase === 'lobby') { line(g, 655, 100); if (!players.length) { if (clock % 1.2 < 0.8) K.text(g, '¿Quién pone la ficha?', 800, 640, 40, K.C.blanco, { stroke: K.C.noche }); } }
+    else if (phase === 'game') line(g, 800, 120);
     else if (phase === 'podium') {
       const s = standings(), pos = [[800, 260], [530, 180], [1070, 120]];
-      s.slice(0, 3).forEach((e, i) => { const x = pos[i][0], h = pos[i][1], c = ['#ffc21a', '#dfe6ee', '#e08a4c'][e.place - 1]; g.fillStyle = c; K.rr(g, x - 125, 770 - h, 250, h, 14); g.fill(); K.text(g, e.place + 'º', x, 770 - h + 50, 64, '#4a2460'); K.guy(g, x, 770 - h + 4, 170, e.p.char, { t: clock * (e.place === 1 ? 1.5 : 1), run: e.place === 1 ? 0.6 : 0 }); if (e.place === 1 && mode === 'corona') K.crown(g, x + 6, 770 - h - 172, 40); K.text(g, e.p.name + ' · ' + e.p.pts, x, 742, 32, '#4a2460'); });
-      s.slice(3).forEach((e, i) => { const x = i % 2 ? 1310 + Math.floor(i / 2) * 120 : 290 - Math.floor(i / 2) * 120; K.guy(g, x, 745, 100, e.p.char, { t: clock }); K.text(g, e.p.name + ' · ' + e.p.pts, x, 775, 24, '#fff', { stroke: '#4a2460' }); });
+      s.slice(0, 3).forEach((e, i) => { const x = pos[i][0], h = pos[i][1], c = [K.C.amarillo, K.C.plata, K.C.cuero][e.place - 1]; K.panel(g, x - 125, 770 - h, 250, h, c); K.text(g, e.place + 'º', x, 770 - h + 56, 56, K.C.noche); K.guy(g, x, 770 - h + 4, 170, e.p.char, { t: clock * (e.place === 1 ? 1.5 : 1), run: e.place === 1 ? 0.6 : 0 }); if (e.place === 1 && mode === 'corona') K.crown(g, x + 6, 770 - h - 172, 40); K.text(g, e.p.name + ' · ' + e.p.pts, x, 742, 16, K.C.noche); });
+      s.slice(3).forEach((e, i) => { const x = i % 2 ? 1310 + Math.floor(i / 2) * 120 : 290 - Math.floor(i / 2) * 120; K.guy(g, x, 745, 100, e.p.char, { t: clock }); K.text(g, e.p.name + ' · ' + e.p.pts, x, 775, 16, K.C.blanco, { stroke: K.C.noche }); });
       confetti.forEach(c => { g.save(); g.translate(c.x + Math.sin(clock * 2 + c.r) * 20, c.y); g.rotate(clock * 3 + c.r); g.fillStyle = c.c; g.fillRect(-7, -11, 14, 22); g.restore(); });
     }
   };

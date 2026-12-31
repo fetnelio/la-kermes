@@ -32,7 +32,7 @@ K.register(class extends K.BaseMinigame {
     }
   }
   icon(g, i, x, y, s) {
-    g.save(); g.translate(x, y); g.scale(s / 50, s / 50); g.fillStyle = '#fff'; g.strokeStyle = '#fff'; g.lineWidth = 11; g.lineCap = 'round';
+    g.save(); g.translate(x, y); g.scale(s / 50, s / 50); g.fillStyle = K.C.blanco; g.strokeStyle = K.C.blanco; g.lineWidth = 11; g.lineCap = 'round';
     if (i === 0) { g.beginPath(); for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 19 : 44; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.fill(); }
     if (i === 1) { g.beginPath(); g.moveTo(0, 38); g.bezierCurveTo(-70, -10, -30, -56, 0, -20); g.bezierCurveTo(30, -56, 70, -10, 0, 38); g.fill(); }
     if (i === 2) { g.beginPath(); g.arc(-4, 0, 38, 0.7, 5.6); g.quadraticCurveTo(-8, 0, 25, 24); g.fill(); }
@@ -45,21 +45,21 @@ K.register(class extends K.BaseMinigame {
     g.restore();
   }
   render(g, t) {
-    K.scene(g, 'cielo'); const C = this.C, T = this.T, cy = this.cy, col = ['#e63946', '#d4527f', '#2f7de1', '#ff7a1a', '#9450d6', '#128393', '#1d7530', '#8a4a16', '#2b4766'];
+    K.scene(g, 'cielo'); const C = this.C, T = this.T, cy = this.cy, col = [K.C.rojo, K.C.fucsia, K.C.azul, K.C.naranja, K.C.lila, K.C.petroleo, K.C.bosque, K.C.marron, K.C.marino];
     const ok = this.phase === 'CAIDA' ? this.grid.indexOf(this.seq[this.k]) : -1, open = this.phase === 'CAIDA' ? (this.w < 0.9 ? 1 : 1 - (this.w - 0.9) / 0.4) : 0;
     const guy = p => { const m = p.g, y = cy + m.y * T + m.fall * m.fall * 700; if (y < 1100) this.guy(g, p, 800 + m.x, y, 112, t, m.fall ? { rot: m.fall * 6, mood: 'ko', shadow: false, noName: true } : {}); };
-    g.fillStyle = '#4a2460'; K.rr(g, 800 - C * 1.5 - 16, cy - C * 1.5 * T - 12, C * 3 + 32, C * 3 * T + 60, 24); g.fill();
+    g.fillStyle = K.C.violeta; K.rr(g, 800 - C * 1.5 - 16, cy - C * 1.5 * T - 12, C * 3 + 32, C * 3 * T + 60, 24); g.fill();
     for (let i = 0; i < 9; i++) {
       const x = 800 + (i % 3 - 1) * C, y = cy + (Math.floor(i / 3) - 1) * C * T, gone = ok >= 0 && i !== ok ? open : 0, s = 1 - gone;
-      g.fillStyle = '#1d1330'; g.fillRect(x - C / 2 + 5, y - C * T / 2 + 4, C - 10, C * T - 8); if (s <= 0.02) continue;
+      g.fillStyle = K.C.noche; g.fillRect(x - C / 2 + 5, y - C * T / 2 + 4, C - 10, C * T - 8); if (s <= 0.02) continue;
       g.fillStyle = col[this.grid[i]]; K.rr(g, x - (C / 2 - 5) * s, y - (C * T / 2 - 4) * s, (C - 10) * s, (C * T - 8) * s, 14 * s); g.fill(); g.save(); g.translate(x, y); g.scale(1, 0.8); this.icon(g, this.grid[i], 0, 0, 50 * s); g.restore();
     }
     this.ps.slice().sort((a, b) => a.g.y - b.g.y).forEach(guy);
-    g.fillStyle = '#4a2460'; K.rr(g, 420, 108, 760, 180, 30); g.fill(); g.fillStyle = '#1d1330'; K.rr(g, 434, 122, 732, 152, 20); g.fill();
-    if (this.phase === 'MUESTRA') this.seq.forEach((s, i) => { const x = 800 + (i - (this.seq.length - 1) / 2) * 140; g.fillStyle = col[s]; K.rr(g, x - 60, 134, 120, 126, 18); g.fill(); this.icon(g, s, x, 190, 40); K.text(g, String(i + 1), x, 246, 26, '#fff'); });
-    else if (this.phase === 'EJECUCION') { K.text(g, '¡Andá al dibujo ' + (this.k + 1) + ' de ' + this.seq.length + '!', 800, 180, 52, '#fff'); g.fillStyle = '#ffc21a'; g.fillRect(500, 226, 600 * (1 - this.w / 3.5), 18); }
+    K.panel(g, 380, 108, 840, 180, K.C.noche);
+    if (this.phase === 'MUESTRA') this.seq.forEach((s, i) => { const x = 800 + (i - (this.seq.length - 1) / 2) * 140; g.fillStyle = col[s]; K.rr(g, x - 60, 134, 120, 126, 18); g.fill(); this.icon(g, s, x, 190, 40); K.text(g, String(i + 1), x, 246, 24, K.C.blanco); });
+    else if (this.phase === 'EJECUCION') { K.text(g, '¡Andá al dibujo ' + (this.k + 1) + ' de ' + this.seq.length + '!', 800, 176, 32, K.C.blanco); g.fillStyle = K.C.amarillo; g.fillRect(500, 226, 600 * (1 - this.w / 3.5), 18); }
     else if (this.phase === 'CAIDA') { g.fillStyle = col[this.seq[this.k]]; K.rr(g, 740, 134, 120, 126, 18); g.fill(); this.icon(g, this.seq[this.k], 800, 196, 46); }
-    else K.text(g, 'Mirá esta pantalla…', 800, 200, 52, '#fff');
+    else K.text(g, 'Mirá esta pantalla…', 800, 200, 40, K.C.blanco);
   }
   view(p) { const v = super.view(p); if (v.k === 'ctl') v.m = this.phase === 'MUESTRA' ? '¡Memorizá!' : ''; return v; }
 });

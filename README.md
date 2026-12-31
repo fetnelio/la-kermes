@@ -17,6 +17,7 @@ Si los celulares no conectan: el firewall de la compu tiene que permitir el puer
 
 - `server.js`: sirve la web y retransmite estados. No conoce ninguna regla.
 - `public/js/net.js`: transporte. WebSocket en casa; `room` si corre como artifact de Claude. Cada equipo publica su estado completo y los toques van como contadores, así que un paquete perdido no pierde un toque.
+- `public/js/estilo.js`: el estilo «fichín 83», en un solo lugar. Paleta `K.C` (la única lista de colores: `style.css` la recibe como variables), `K.screen` (dibuja en 400×225, ajusta a la paleta y agranda), `K.text` y `K.panel`. Los juegos dibujan en coordenadas de 1600×900 y salen pixelados sin hacer nada.
 - `public/js/tv.js`: la tele es la autoridad: jugadores, torneo, y qué muestra cada celular.
 - `public/js/pad.js`: el control.
 - `public/js/base.js`: `BaseMinigame`, con `INTRO_RULES → COUNTDOWN → ACTIVE_GAMEPLAY → FINISHED`, HUD, entradas y `results()` → `[{ playerId, rank, score, note }]`.
@@ -49,4 +50,4 @@ La pista de El Botín viaja en el estado común: alguien con herramientas de des
 
 ## Licencia
 
-El código es [MIT](LICENSE). Lo que está en `public/vendor` conserva la suya: las tipografías Lilita One, Baloo 2 y Press Start 2P son SIL OFL 1.1 (textos incluidos en la carpeta) y `qrcode.js`, de Kazuhiko Arase, es MIT.
+El código es [MIT](LICENSE). Lo que está en `public/vendor` conserva la suya: las tipografías Baloo 2 y Press Start 2P son SIL OFL 1.1 (textos incluidos en la carpeta) y `qrcode.js`, de Kazuhiko Arase, es MIT.

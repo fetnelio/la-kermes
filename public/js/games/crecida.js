@@ -31,11 +31,11 @@ K.register(class extends K.BaseMinigame {
     this.pl.forEach(q => { if (q.gone) q.y = -1e6; }); if (this.alive().length <= 1 || !this.time) this.end();
   }
   render(g, t) {
-    const Y = h => 790 - (h - this.goo); g.fillStyle = '#ff9ec4'; g.fillRect(0, 0, 1600, 900); g.fillStyle = '#ffb3d1'; for (let i = 0; i < 9; i++) g.fillRect(i * 200, 0, 100, 900);
-    g.fillStyle = '#fff'; const o = this.goo * 0.4 % 220; for (let r = -1; r < 5; r++) for (let c = 0; c < 8; c++) K.ell(g, c * 220 + (r & 1) * 110 + 40, r * 220 + o, 9, 9);
-    this.pl.forEach(q => { const y = Y(q.y); if (y < -40 || y > 940) return; const x = q.x - q.w / 2 + (q.t ? Math.sin(t * 60) * 4 : 0); g.fillStyle = q.br ? '#a83c08' : '#64309b'; K.rr(g, x, y + 8, q.w, 30, 14); g.fill(); g.fillStyle = q.br ? '#ff7a1a' : q.mv ? '#2f7de1' : '#9450d6'; K.rr(g, x, y - 4, q.w, 30, 14); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; K.rr(g, x + 12, y, q.w - 24, 8, 4); g.fill(); });
-    this.alive().forEach(p => { const m = p.g; this.guy(g, p, m.x, Y(m.y), 98, t, { run: m.on ? Math.min(1, Math.abs(m.vx) / 200) : 0, shadow: false, noName: true, rot: m.stun ? m.stun * 12 : 0 }); K.text(g, p.name, m.x, Y(m.y) - 116, 24, '#fff', { stroke: '#4a2460' }); if (m.punch) { g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.arc(m.x, Y(m.y) - 45, 90, 0, 7); g.stroke(); } });
-    g.fillStyle = '#8a4a16'; g.beginPath(); g.moveTo(0, 900); for (let x = 0; x <= 1600; x += 40) g.lineTo(x, 782 + Math.sin(x * 0.012 + t * 2.2) * 12 + Math.sin(x * 0.03 - t * 3) * 6); g.lineTo(1600, 900); g.fill();
-    g.fillStyle = '#c47a34'; for (let i = 0; i < 9; i++) K.ell(g, (i * 193 + 60) % 1600, 835 + Math.sin(t * 2 + i) * 14, 34 + i % 3 * 12, 9);
+    const Y = h => 790 - (h - this.goo); g.fillStyle = K.C.rosa; g.fillRect(0, 0, 1600, 900); g.fillStyle = K.C.rosita; for (let i = 0; i < 9; i++) g.fillRect(i * 200, 0, 100, 900);
+    g.fillStyle = K.C.blanco; const o = this.goo * 0.4 % 220; for (let r = -1; r < 5; r++) for (let c = 0; c < 8; c++) K.ell(g, c * 220 + (r & 1) * 110 + 40, r * 220 + o, 9, 9);
+    this.pl.forEach(q => { const y = Y(q.y); if (y < -40 || y > 940) return; const x = q.x - q.w / 2 + (q.t ? Math.sin(t * 60) * 4 : 0); g.fillStyle = q.br ? K.C.ladrillo : K.C.morado; K.rr(g, x, y + 8, q.w, 30, 14); g.fill(); g.fillStyle = q.br ? K.C.naranja : q.mv ? K.C.azul : K.C.lila; K.rr(g, x, y - 4, q.w, 30, 14); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; K.rr(g, x + 12, y, q.w - 24, 8, 4); g.fill(); });
+    this.alive().forEach(p => { const m = p.g; this.guy(g, p, m.x, Y(m.y), 98, t, { run: m.on ? Math.min(1, Math.abs(m.vx) / 200) : 0, shadow: false, noName: true, rot: m.stun ? m.stun * 12 : 0 }); K.text(g, p.name, m.x, Y(m.y) - 116, 16, K.C.blanco, { stroke: K.C.noche }); if (m.punch) { g.strokeStyle = K.C.blanco; g.lineWidth = 7; g.beginPath(); g.arc(m.x, Y(m.y) - 45, 90, 0, 7); g.stroke(); } });
+    g.fillStyle = K.C.marron; g.beginPath(); g.moveTo(0, 900); for (let x = 0; x <= 1600; x += 40) g.lineTo(x, 782 + Math.sin(x * 0.012 + t * 2.2) * 12 + Math.sin(x * 0.03 - t * 3) * 6); g.lineTo(1600, 900); g.fill();
+    g.fillStyle = K.C.cuero; for (let i = 0; i < 9; i++) K.ell(g, (i * 193 + 60) % 1600, 835 + Math.sin(t * 2 + i) * 14, 34 + i % 3 * 12, 9);
   }
 });

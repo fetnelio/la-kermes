@@ -3,20 +3,20 @@ K.granny = function (g, x, y, s, e, t) {
       const look = s === 'look' || (s === 'turn' && e > 0.15);
       g.save(); g.translate(x, y); if (s === 'turn') g.scale(Math.max(0.15, Math.abs(e - 0.15) / 0.3), 1);
       g.fillStyle = 'rgba(40,20,60,.25)'; K.ell(g, 0, 0, 90, 18);
-      g.fillStyle = '#9450d6'; K.poly(g, [[-42, -210], [42, -210], [92, -6], [-92, -6]]);
-      g.fillStyle = '#fff'; [[-40, -60], [10, -40], [44, -90], [-14, -110], [-52, -22], [50, -26]].forEach(d => K.ell(g, d[0], d[1], 8, 8));
-      g.fillStyle = '#f2b48c'; K.ell(g, 0, -255, 56, 58);
-      g.fillStyle = '#e9e6f0'; K.ell(g, 0, -322, 30, 27);
+      g.fillStyle = K.C.lila; K.poly(g, [[-42, -210], [42, -210], [92, -6], [-92, -6]]);
+      g.fillStyle = K.C.blanco; [[-40, -60], [10, -40], [44, -90], [-14, -110], [-52, -22], [50, -26]].forEach(d => K.ell(g, d[0], d[1], 8, 8));
+      g.fillStyle = K.C.piel; K.ell(g, 0, -255, 56, 58);
+      g.fillStyle = K.C.plata; K.ell(g, 0, -322, 30, 27);
       if (look) {
-        K.ell(g, 0, -290, 56, 26); g.fillStyle = '#fff'; K.ell(g, -22, -252, 20, 20); K.ell(g, 22, -252, 20, 20);
-        g.strokeStyle = '#1d1330'; g.lineWidth = 5; [-22, 22].forEach(q => { g.beginPath(); g.arc(q, -252, 20, 0, 7); g.stroke(); });
-        g.fillStyle = '#1d1330'; const sc = Math.sin(t * 5) * 4; K.ell(g, -28, -250 + sc, 7, 8); K.ell(g, 16, -250 + sc, 7, 8);
+        K.ell(g, 0, -290, 56, 26); g.fillStyle = K.C.blanco; K.ell(g, -22, -252, 20, 20); K.ell(g, 22, -252, 20, 20);
+        g.strokeStyle = K.C.noche; g.lineWidth = 5; [-22, 22].forEach(q => { g.beginPath(); g.arc(q, -252, 20, 0, 7); g.stroke(); });
+        g.fillStyle = K.C.noche; const sc = Math.sin(t * 5) * 4; K.ell(g, -28, -250 + sc, 7, 8); K.ell(g, 16, -250 + sc, 7, 8);
         g.lineWidth = 6; g.beginPath(); g.moveTo(-14, -218); g.lineTo(14, -218); g.stroke();
-      } else { K.ell(g, 0, -262, 58, 56); g.strokeStyle = '#c9c3d8'; g.lineWidth = 4; [16, 30, 44].forEach(q => { g.beginPath(); g.ellipse(0, -262, q, q, 0, 0.3, 2.8); g.stroke(); }); }
+      } else { K.ell(g, 0, -262, 58, 56); g.strokeStyle = K.C.plata; g.lineWidth = 4; [16, 30, 44].forEach(q => { g.beginPath(); g.ellipse(0, -262, q, q, 0, 0.3, 2.8); g.stroke(); }); }
       g.restore();
     };
 K.register(class extends K.BaseMinigame {
-  static get info() { return { id: 'luzroja', music: '', title: 'Luz Roja, Luz Verde', rule: 'Corré mientras la abuela no mira. Si te ve en movimiento, retrocedés.', how: 'Alterná A y B rápido para correr. Ojo: tardás un poquito en frenar.', a: 'A', b: 'B', time: 60 }; }
+  static get info() { return { id: 'luzroja', row: 1, music: '', title: 'Luz Roja, Luz Verde', rule: 'Corré mientras la abuela no mira. Si te ve en movimiento, retrocedés.', how: 'Alterná A y B rápido para correr. Ojo: tardás un poquito en frenar.', a: 'A', b: 'B', time: 60 }; }
   setup() {
     this.VMAX = 130; this.st = 'ESPALDAS'; this.w = 0; this.T = 3; this.mud = [K.rnd(200, 300), K.rnd(480, 580), K.rnd(740, 830)]; this.done1 = 0; this.fin = 0;
     this.ps.forEach(p => Object.assign(p.g, { X: 0, v: 0, last: '', stun: 0, place: 0, beat: 0, react: 0.2 }));
@@ -47,14 +47,14 @@ K.register(class extends K.BaseMinigame {
   render(g, t) {
     K.scene(g, 'pista');
     const n = this.ps.length, lh = 130, top = 330 + (520 - lh * n) / 2, sx = X => 130 + X * 1.14;
-    g.fillStyle = '#e8743b'; g.fillRect(60, top - 12, 1300, lh * n + 24);
-    this.mud.forEach(q => { for (let i = 0; i < n; i++) { g.fillStyle = '#7a4a22'; K.ell(g, sx(q), top + lh * (i + 0.62), 52, 34); g.fillStyle = '#935e30'; K.ell(g, sx(q) - 10, top + lh * (i + 0.58), 30, 16); } });
-    g.strokeStyle = '#fff'; g.lineWidth = 5; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(60, top + i * lh); g.lineTo(1360, top + i * lh); g.stroke(); }
-    for (let i = 0; i < lh * n / 26; i++) for (let k = 0; k < 2; k++) { g.fillStyle = (i + k) % 2 ? '#fff' : '#1d1330'; g.fillRect(1270 + k * 26, top + i * 26, 26, 26); }
-    this.ps.forEach((p, i) => { const m = p.g, x = sx(m.X) + (m.place ? 40 : 0), y = top + lh * (i + 0.8); m.vx = m.v * 2; this.guy(g, p, x, y, 108, t); if (m.stun) K.text(g, '¡Te vi!', x, y - 120, 40, '#e63946', { stroke: '#fff' }); if (m.place) K.text(g, m.place + 'º', x + 80, y - 45, 54, '#ffc21a', { stroke: '#4a2460' }); });
+    g.fillStyle = K.C.ladrillo; g.fillRect(60, top - 12, 1300, lh * n + 24);
+    this.mud.forEach(q => { for (let i = 0; i < n; i++) { g.fillStyle = K.C.marron; K.ell(g, sx(q), top + lh * (i + 0.62), 52, 34); g.fillStyle = K.C.marron; K.ell(g, sx(q) - 10, top + lh * (i + 0.58), 30, 16); } });
+    g.strokeStyle = K.C.blanco; g.lineWidth = 5; for (let i = 0; i <= n; i++) { g.beginPath(); g.moveTo(60, top + i * lh); g.lineTo(1360, top + i * lh); g.stroke(); }
+    for (let i = 0; i < lh * n / 26; i++) for (let k = 0; k < 2; k++) { g.fillStyle = (i + k) % 2 ? K.C.blanco : K.C.noche; g.fillRect(1270 + k * 26, top + i * 26, 26, 26); }
+    this.ps.forEach((p, i) => { const m = p.g, x = sx(m.X) + (m.place ? 40 : 0), y = top + lh * (i + 0.8); m.vx = m.v * 2; this.guy(g, p, x, y, 108, t); if (m.stun) K.text(g, '¡Te vi!', x, y - 120, 32, K.C.rojo, { stroke: K.C.blanco }); if (m.place) K.text(g, m.place + 'º', x + 80, y - 45, 40, K.C.amarillo, { stroke: K.C.noche }); });
     const s = { ESPALDAS: 'chant', ADVERTENCIA: 'turn', MIRANDO: 'look' }[this.st]; g.save(); g.translate(1475, 800); g.scale(1.15, 1.15); K.granny(g, 0, 0, s, this.st === 'ADVERTENCIA' ? this.w * 0.5 : this.w, t); g.restore();
-    const L = { ESPALDAS: ['¡Corré!', '#36b04a'], ADVERTENCIA: ['¡Ojo…!', '#ff9d00'], MIRANDO: ['¡Quietos!', '#e63946'] }[this.st];
-    g.fillStyle = L[1]; K.rr(g, 560, 130, 480, 120, 44); g.fill(); K.text(g, L[0], 800, 193, 80, '#fff');
+    const L = { ESPALDAS: ['¡Corré!', K.C.verde], ADVERTENCIA: ['¡Ojo…!', K.C.mostaza], MIRANDO: ['¡Quietos!', K.C.rojo] }[this.st];
+    K.panel(g, 500, 120, 600, 120, L[1], K.C.blanco, L[0], 64);
   }
   rankKey(p) { return p.g.place ? 10000 - p.g.place : Math.floor(p.g.X); }
   hudScore(p) { return p.g.place ? 'llegó ' + p.g.place + 'º' : Math.floor(p.g.X) + ' m'; }

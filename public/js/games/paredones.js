@@ -36,10 +36,10 @@ K.register(class extends K.BaseMinigame {
     K.scene(g, 'cielo'); const X = 780, Y = 560, T = 0.62, W = this.W + 14, D = this.D + 14, s = this.D * 2 / this.N;
     const guy = p => { const m = p.g, y = Y + m.y * T - m.z + m.fall * m.fall * 700; if (y > 1100) return; if (m.z && !m.fall) { g.fillStyle = 'rgba(40,20,60,.3)'; K.ell(g, X + m.x, Y + m.y * T, 30, 8); } this.guy(g, p, X + m.x, y, 100, t, m.fall ? { rot: -m.fall * 7, mood: 'ko', shadow: false, noName: true } : { shadow: !m.z, mood: m.drag || m.stun ? 'ko' : '' }); };
     this.ps.filter(p => !p.g.alive && p.g.y < -this.D + 40).forEach(guy);
-    g.fillStyle = '#d4527f'; g.fillRect(X - W, Y + D * T, W * 2, 54); g.fillStyle = '#fff'; for (let i = 0; i < 10; i += 2) g.fillRect(X - W + i * W / 5, Y + D * T, W / 5, 54);
-    g.fillStyle = '#ffd257'; g.fillRect(X - W, Y - D * T, W * 2, D * 2 * T); g.fillStyle = '#ffc21a'; for (let i = 0; i < this.N; i += 2) g.fillRect(X - W, Y + (-this.D + i * s) * T, W * 2, s * T);
-    g.fillStyle = '#e63946'; g.fillRect(X - W, Y - D * T, 16, D * 2 * T);
-    const L = []; this.walls.forEach(w => { const C = [['#ffc21a', '#d18a00'], ['#9450d6', '#64309b'], ['#2f7de1', '#1b52a0'], ['#e63946', '#a81f2d']][w.col], h = w.low ? 36 : 150; if (w.x > 860 || w.x < -900) return;
+    g.fillStyle = K.C.fucsia; g.fillRect(X - W, Y + D * T, W * 2, 54); g.fillStyle = K.C.blanco; for (let i = 0; i < 10; i += 2) g.fillRect(X - W + i * W / 5, Y + D * T, W / 5, 54);
+    g.fillStyle = K.C.arena; g.fillRect(X - W, Y - D * T, W * 2, D * 2 * T); g.fillStyle = K.C.amarillo; for (let i = 0; i < this.N; i += 2) g.fillRect(X - W, Y + (-this.D + i * s) * T, W * 2, s * T);
+    g.fillStyle = K.C.rojo; g.fillRect(X - W, Y - D * T, 16, D * 2 * T);
+    const L = []; this.walls.forEach(w => { const C = [[K.C.amarillo, K.C.mostaza], [K.C.lila, K.C.morado], [K.C.azul, K.C.ultramar], [K.C.rojo, K.C.bordo]][w.col], h = w.low ? 36 : 150; if (w.x > 860 || w.x < -900) return;
       for (let i = 0; i < this.N; i++) if (w.c[i]) L.push({ y: -this.D + (i + 1) * s - 6, f: () => { const x = X + w.x - 26, y0 = Y + (-this.D + i * s) * T, y1 = y0 + s * T; g.fillStyle = C[0]; g.fillRect(x, y0 - h, 52, s * T + 1); g.fillStyle = C[1]; g.fillRect(x, y1 - h, 52, h); g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(x + 6, y1 - h + 8, 10, h - 16); } }); });
     this.alive().forEach(p => L.push({ y: p.g.y, f: () => guy(p) })); this.ps.filter(p => !p.g.alive && p.g.y >= -this.D + 40).forEach(p => L.push({ y: p.g.y, f: () => guy(p) })); L.sort((a, b) => a.y - b.y).forEach(o => o.f());
   }

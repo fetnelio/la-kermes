@@ -17,16 +17,16 @@ K.register(class extends K.Track {
   camera() { const lead = Math.max.apply(null, this.ps.map(p => p.g.X)), c = Math.max(-2, Math.min(lead - 28, this.info.len - 40)); return this.ps.map(() => c); }
   lane(p, y, H, cam, t) {
     const m = p.g, S = 9, R = this.R, f = y + Math.round(H * 0.62), x = Math.max(12, (m.X - cam) * S), k = K.chars[p.char], len = this.info.len;
-    R('#2f9be1', 0, y, 400, H); for (let i = 0; i < 44; i++) R('#6cc4ff', (((i * 53 - cam * S + Math.sin(t * 2 + i) * 4) % 420) + 420) % 420 - 10, y + 9 + (i * 17) % (H - 12), 8, 1);
-    for (let i = -1; i < 52; i++) { const q = i * 8 - ((cam * S) % 8 + 8) % 8; R(Math.floor((q + cam * S) / 8) % 2 ? '#e63946' : '#fff', q, y + H - 4, 8, 3); }
-    for (let d = 10; d < len; d += 10) this.T.push([String(d), (d - cam) * S, y + H - 9, 16, '#d8f0ff', 'left']);
-    [-4, len].forEach(d => { R('#e9e6f0', (d - cam) * S, y, 4 * S, H); R('#1b52a0', (d - cam) * S + (d < 0 ? 4 * S - 3 : 0), y, 3, H); });
+    R(K.C.turquesa, 0, y, 400, H); for (let i = 0; i < 44; i++) R(K.C.cielo, (((i * 53 - cam * S + Math.sin(t * 2 + i) * 4) % 420) + 420) % 420 - 10, y + 9 + (i * 17) % (H - 12), 8, 1);
+    for (let i = -1; i < 52; i++) { const q = i * 8 - ((cam * S) % 8 + 8) % 8; R(Math.floor((q + cam * S) / 8) % 2 ? K.C.rojo : K.C.blanco, q, y + H - 4, 8, 3); }
+    for (let d = 10; d < len; d += 10) this.T.push([String(d), (d - cam) * S, y + H - 9, 16, K.C.blanco, 'left']);
+    [-4, len].forEach(d => { R(K.C.plata, (d - cam) * S, y, 4 * S, H); R(K.C.ultramar, (d - cam) * S + (d < 0 ? 4 * S - 3 : 0), y, 3, H); });
     if (m.res !== null) return this.man(Math.min(x, (len - cam) * S - 8), f + 14, p.char, 'win', t * 8);
     const s = Math.sin(m.ph * 1.2), up = m.ask || m.choke ? -4 : 0;
-    R('#bfe6ff', x - 26, f + 1 + (s > 0 ? 1 : 0), 6, 2); R(k.d, x - 18, f, 14, 4); R('#fff', x - 12, f, 2, 4); R(k.c, x - 24, f + (s > 0 ? 0 : 2), 7, 2);
-    R(k.c, x - 4, f - 5 + up, 9, 8); R('#1d1330', x, f - 3 + up, 5, 2); R('#fff', x - 4, f - 6 + up, 9, 2);
+    R(K.C.blanco, x - 26, f + 1 + (s > 0 ? 1 : 0), 6, 2); R(k.d, x - 18, f, 14, 4); R(K.C.blanco, x - 12, f, 2, 4); R(k.c, x - 24, f + (s > 0 ? 0 : 2), 7, 2);
+    R(k.c, x - 4, f - 5 + up, 9, 8); R(K.C.noche, x, f - 3 + up, 5, 2); R(K.C.blanco, x - 4, f - 6 + up, 9, 2);
     for (let i = 0; i < 9; i++) { const a = m.ph * 1.2; R(k.c, x - 4 + Math.cos(a) * i, f - 1 - Math.max(-3, Math.sin(a) * i), 2, 2); }
-    if (m.choke) for (let i = 0; i < 4; i++) R('#fff', x + 6 + i * 3, f - 6 - (t * 30 + i * 7) % 14, 2, 2);
+    if (m.choke) for (let i = 0; i < 4; i++) R(K.C.blanco, x + 6 + i * 3, f - 6 - (t * 30 + i * 7) % 14, 2, 2);
   }
 });
 
@@ -57,13 +57,13 @@ K.register(class extends K.Field {
   }
   camera() { return this.ps.map(p => (p.g.st === 'run' ? -14 : Math.max(-14, this.at(p.g) - 34))); }
   lane(p, y, H, cam, t) {
-    const m = p.g, S = 7, R = this.R, f = y + H - 6, x = -cam * S; R('#36b04a', 0, y, 400, H);
-    for (let d = 10; d < 100; d += 10) { const q = (d - cam) * S; if (q > -30 && q < 410) { R('#fff', q, y, 1, H); this.T.push([String(d), q + 3, y + H - 5, 16, '#d8ffd0', 'left']); } }
-    R('#5bffb0', (this.info.q - cam) * S, y, 2, H); R('#d9d4e6', x - 24, y + 4, 48, H - 7); R('#c0b8d4', x - 24, y + H - 5, 48, 2);
-    for (let i = 0; i < 7; i++) R('#8a8a9a', x - 34, y + 2 + i * 6, 2, 3); R('#5a5a6a', x - 35, y, 4, H - 3);
+    const m = p.g, S = 7, R = this.R, f = y + H - 6, x = -cam * S; R(K.C.pasto, 0, y, 400, H);
+    for (let d = 10; d < 100; d += 10) { const q = (d - cam) * S; if (q > -30 && q < 410) { R(K.C.blanco, q, y, 1, H); this.T.push([String(d), q + 3, y + H - 5, 16, K.C.blanco, 'left']); } }
+    R(K.C.lima, (this.info.q - cam) * S, y, 2, H); R(K.C.plata, x - 24, y + 4, 48, H - 7); R(K.C.plata, x - 24, y + H - 5, 48, 2);
+    for (let i = 0; i < 7; i++) R(K.C.gris, x - 34, y + 2 + i * 6, 2, 3); R(K.C.marino, x - 35, y, 4, H - 3);
     const a = m.pa === null || m.pa === undefined ? 0 : m.pa, hold = m.st === 'run'; this.man(x, f, p.char, hold ? (m.v > 1 ? 'throw' : 'idle') : m.land === null ? 'idle' : 'throw', 0);
-    if (hold) { const ok = Math.abs(a) < 1.05; for (let i = 8; i < 22; i++) R(ok ? '#36ff5a' : '#ffc21a', x + Math.cos(a) * i * 1.3, f - 13 + Math.sin(a) * i * 0.7, 2, 2); R('#fff', x + Math.cos(a) * 28, f - 15 + Math.sin(a) * 15, 6, 4); R('#e63946', x + Math.cos(a) * 28 + 1, f - 14 + Math.sin(a) * 15, 4, 2); }
-    else if (m.land !== null || m.st === 'fly') { const q = m.st === 'fly' ? m.f : 1, jx = (this.at(m) - cam) * S, jy = f - 14 * (1 - q) - Math.sin(q * Math.PI) * (H - 20); R('rgba(0,0,0,.3)', jx - 4, f, 8, 2); R('#fff', jx - 5, jy - 2, 10, 3); R('#e63946', jx - 3, jy - 1, 6, 1); }
+    if (hold) { const ok = Math.abs(a) < 1.05; for (let i = 8; i < 22; i++) R(ok ? K.C.lima : K.C.amarillo, x + Math.cos(a) * i * 1.3, f - 13 + Math.sin(a) * i * 0.7, 2, 2); R(K.C.blanco, x + Math.cos(a) * 28, f - 15 + Math.sin(a) * 15, 6, 4); R(K.C.rojo, x + Math.cos(a) * 28 + 1, f - 14 + Math.sin(a) * 15, 4, 2); }
+    else if (m.land !== null || m.st === 'fly') { const q = m.st === 'fly' ? m.f : 1, jx = (this.at(m) - cam) * S, jy = f - 14 * (1 - q) - Math.sin(q * Math.PI) * (H - 20); R('rgba(0,0,0,.3)', jx - 4, f, 8, 2); R(K.C.blanco, jx - 5, jy - 2, 10, 3); R(K.C.rojo, jx - 3, jy - 1, 6, 1); }
   }
   view(p) { const v = super.view(p); v.s = 1; v.a = ''; return v; }
 });
@@ -79,9 +79,9 @@ K.Range = class extends K.Olympic {
   board(q, t) {
     const n = this.ps.length, W = 400 / n, y = 75, H = 150;
     this.ps.forEach((p, i) => {
-      const x = i * W; q.save(); q.beginPath(); q.rect(x, y, W, H); q.clip(); this.column(p, x, y, W, H, t); q.restore(); if (i) this.R('#fff', x - 1, y, 2, H);
-      this.R('#000', x, y + H - 13, W, 13); this.T.push([p.name.toUpperCase().slice(0, n > 3 ? 7 : 10), x + 4, y + H - 6, 24, K.chars[p.char].c === '#2b4766' ? '#9cc8ff' : K.chars[p.char].c, 'left']); this.T.push([String(p.g.pts), x + W - 4, y + H - 6, 32, '#fff', 'right']);
-      if (p.g.msg) this.T.push([p.g.msg.toUpperCase(), x + W / 2, y + 12, 32, '#ffc21a', 'center', '#000']);
+      const x = i * W; q.save(); q.beginPath(); q.rect(x, y, W, H); q.clip(); this.column(p, x, y, W, H, t); q.restore(); if (i) this.R(K.C.blanco, x - 1, y, 2, H);
+      this.R(K.C.noche, x, y + H - 13, W, 13); this.T.push([p.name.toUpperCase().slice(0, n > 3 ? 7 : 10), x + 4, y + H - 6, 24, K.chars[p.char].c === K.C.marino ? K.C.cielo : K.chars[p.char].c, 'left']); this.T.push([String(p.g.pts), x + W - 4, y + H - 6, 32, K.C.blanco, 'right']);
+      if (p.g.msg) this.T.push([p.g.msg.toUpperCase(), x + W / 2, y + 12, 32, K.C.amarillo, 'center', K.C.noche]);
     });
   }
 };
@@ -104,9 +104,9 @@ K.register(class extends K.Range {
     if (this.el > this.last) this.finish();
   }
   column(p, x, y, W, H, t) {
-    const m = p.g, R = this.R, cx = x + W / 2, sx = Math.min(34, W * 0.26); R('#5bb8f0', x, y, W, H); R('#36b04a', x, y + 108, W, 60); for (let i = 0; i < 9; i++) R('#1d7530', x + i * W / 8 - 5, y + 100 + i % 3 * 3, 12, 10); this.disc(cx, y + 136, 15, '#1d7530');
-    [0, 1].forEach(s => { const bx = cx + (s ? sx : -sx), by = y + 52, c = m.cd[s] > 0.18 ? '#fff' : s ? '#2f7de1' : '#e63946'; [[-14, -14, 8, 2], [-14, -14, 2, 8], [6, -14, 8, 2], [12, -14, 2, 8], [-14, 12, 8, 2], [-14, 6, 2, 8], [6, 12, 8, 2], [12, 6, 2, 8]].forEach(r => R(c, bx + r[0], by + r[1], r[2], r[3])); R(c, bx - 1, by - 1, 2, 2); });
-    this.list.forEach((c, i) => { const f = this.f(c, 0); if (f < 0 || f > 1.1) return; const s = c.s ? 1 : -1, px = cx + s * sx * (f / 0.55), py = y + 115 - 63 * (f / 0.55) * (1.45 - 0.45 * f / 0.55) + (f - 0.55) * (f - 0.55) * 60; if (m.hit[i]) { const e = (this.el - m.hit[i]) * 60; if (e < 24) for (let k = 0; k < 7; k++) R('#ff7a1a', px + Math.cos(k * 0.9) * e, py + Math.sin(k * 0.9) * e + e * e * 0.02, 3, 2); return; } R('#a83c08', px - 5, py, 11, 3); R('#ff7a1a', px - 4, py - 2, 9, 3); });
+    const m = p.g, R = this.R, cx = x + W / 2, sx = Math.min(34, W * 0.26); R(K.C.cielo, x, y, W, H); R(K.C.verde, x, y + 108, W, 60); for (let i = 0; i < 9; i++) R(K.C.bosque, x + i * W / 8 - 5, y + 100 + i % 3 * 3, 12, 10); this.disc(cx, y + 136, 15, K.C.bosque);
+    [0, 1].forEach(s => { const bx = cx + (s ? sx : -sx), by = y + 52, c = m.cd[s] > 0.18 ? K.C.blanco : s ? K.C.azul : K.C.rojo; [[-14, -14, 8, 2], [-14, -14, 2, 8], [6, -14, 8, 2], [12, -14, 2, 8], [-14, 12, 8, 2], [-14, 6, 2, 8], [6, 12, 8, 2], [12, 6, 2, 8]].forEach(r => R(c, bx + r[0], by + r[1], r[2], r[3])); R(c, bx - 1, by - 1, 2, 2); });
+    this.list.forEach((c, i) => { const f = this.f(c, 0); if (f < 0 || f > 1.1) return; const s = c.s ? 1 : -1, px = cx + s * sx * (f / 0.55), py = y + 115 - 63 * (f / 0.55) * (1.45 - 0.45 * f / 0.55) + (f - 0.55) * (f - 0.55) * 60; if (m.hit[i]) { const e = (this.el - m.hit[i]) * 60; if (e < 24) for (let k = 0; k < 7; k++) R(K.C.naranja, px + Math.cos(k * 0.9) * e, py + Math.sin(k * 0.9) * e + e * e * 0.02, 3, 2); return; } R(K.C.ladrillo, px - 5, py, 11, 3); R(K.C.naranja, px - 4, py - 2, 9, 3); });
     this.man(cx, y + 134, p.char, 'aim', 0);
   }
 });
@@ -132,13 +132,13 @@ K.register(class extends K.Range {
     if (this.ps.every(p => p.g.st === 'end')) this.finish();
   }
   column(p, x, y, W, H, t) {
-    const m = p.g, R = this.R, cx = Math.round(x + W / 2), cy = y + 66, r = 38; R('#7bd0f5', x, y, W, 50); R('#5cc04a', x, y + 50, W, H); R('#8a4a16', cx - 24, cy + 20, 5, 44); R('#8a4a16', cx + 20, cy + 20, 5, 44);
-    [['#fff', 1], ['#1d1330', 0.8], ['#2f7de1', 0.6], ['#e63946', 0.4], ['#ffd02a', 0.2], ['#fff2a0', 0.1]].forEach(c => this.disc(cx, cy, Math.round(r * c[1]), c[0])); this.R('#8a8a9a', cx - r, cy, 1, 1);
-    const arrow = (a, b) => { R('#1d1330', cx + a * r - 1, cy + b * r - 1, 3, 3); R('#fff', cx + a * r + 2, cy + b * r - 3, 4, 2); R('#36ff5a', cx + a * r, cy + b * r, 1, 1); }; m.shots.forEach(s => arrow(s[0], s[1]));
-    const k = Math.min(m.shots.length, this.N - 1), wd = this.wind[m.st === 'show' ? Math.max(0, m.shots.length - 1) : k]; this.T.push(['VIENTO ' + (wd < 0 ? '<<' : wd > 0 ? '>>' : '') + ' ' + Math.abs(wd), cx, y + H - 21, 24, '#fff', 'center', '#000']);
-    if (m.st === 'aim' && this.state !== 'FINISHED') { const s = this.sway(p), a = cx + (m.x + s[0]) * r, b = cy + (m.y + s[1]) * r, g = m.h ? 5 : 9, c = m.h > 1.5 ? '#ff4fd8' : m.h ? '#36ff5a' : '#ff4fd8'; R(c, a - g - 5, b, 6, 2); R(c, a + g, b, 6, 2); R(c, a, b - g - 5, 2, 6); R(c, a, b + g, 2, 6); R(c, a, b, 2, 2); }
-    if (m.st === 'fly') { const f = m.w / 0.4, e = 12 * (1 - f) + 2; R('#fff', cx + m.ix * r * f - e / 2, cy + 60 + (m.iy * r - 60) * f - e / 2, e, e); }
-    for (let i = 0; i < this.N; i++) R(i < this.N - m.shots.length ? '#ffc21a' : '#1d7530', x + 5 + i * 5, y + 5, 2, 10);
+    const m = p.g, R = this.R, cx = Math.round(x + W / 2), cy = y + 66, r = 38; R(K.C.cielo, x, y, W, 50); R(K.C.pasto, x, y + 50, W, H); R(K.C.marron, cx - 24, cy + 20, 5, 44); R(K.C.marron, cx + 20, cy + 20, 5, 44);
+    [[K.C.blanco, 1], [K.C.noche, 0.8], [K.C.azul, 0.6], [K.C.rojo, 0.4], [K.C.amarillo, 0.2], [K.C.crema, 0.1]].forEach(c => this.disc(cx, cy, Math.round(r * c[1]), c[0])); this.R(K.C.gris, cx - r, cy, 1, 1);
+    const arrow = (a, b) => { R(K.C.noche, cx + a * r - 1, cy + b * r - 1, 3, 3); R(K.C.blanco, cx + a * r + 2, cy + b * r - 3, 4, 2); R(K.C.lima, cx + a * r, cy + b * r, 1, 1); }; m.shots.forEach(s => arrow(s[0], s[1]));
+    const k = Math.min(m.shots.length, this.N - 1), wd = this.wind[m.st === 'show' ? Math.max(0, m.shots.length - 1) : k]; this.T.push(['VIENTO ' + (wd < 0 ? '<<' : wd > 0 ? '>>' : '') + ' ' + Math.abs(wd), cx, y + H - 21, 24, K.C.blanco, 'center', K.C.noche]);
+    if (m.st === 'aim' && this.state !== 'FINISHED') { const s = this.sway(p), a = cx + (m.x + s[0]) * r, b = cy + (m.y + s[1]) * r, g = m.h ? 5 : 9, c = m.h > 1.5 ? K.C.rosa : m.h ? K.C.lima : K.C.blanco; [[a - g - 5, b, 6, 2], [a + g, b, 6, 2], [a, b - g - 5, 2, 6], [a, b + g, 2, 6], [a, b, 2, 2]].forEach(r => { R(K.C.noche, r[0] - 1, r[1] - 1, r[2] + 2, r[3] + 2); }); [[a - g - 5, b, 6, 2], [a + g, b, 6, 2], [a, b - g - 5, 2, 6], [a, b + g, 2, 6], [a, b, 2, 2]].forEach(r => R(c, r[0], r[1], r[2], r[3])); }
+    if (m.st === 'fly') { const f = m.w / 0.4, e = 12 * (1 - f) + 2; R(K.C.blanco, cx + m.ix * r * f - e / 2, cy + 60 + (m.iy * r - 60) * f - e / 2, e, e); }
+    for (let i = 0; i < this.N; i++) R(i < this.N - m.shots.length ? K.C.amarillo : K.C.bosque, x + 5 + i * 5, y + 5, 2, 10);
   }
   view(p) { const v = super.view(p); v.s = 1; return v; }
 });

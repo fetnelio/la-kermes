@@ -14,7 +14,7 @@ K.register(class extends K.BaseMinigame {
   haunt() { this.boost = 1.3; return 'Acelerar'; }
   update(dt) {
     const e = this.el; this.boost = Math.max(0, this.boost - dt);
-    this.arms.forEach((b, i) => { if (i && e > 14 && !b.on) { b.on = 1; K.sfx('turn'); this.pop(800, 300, '¡Van dos!', '#e63946'); } if (!b.on) return; b.w = Math.min(5.4, (i ? 1.1 : 1.5) + (e - i * 14) * (i ? 0.06 : 0.075)) * (this.boost ? 1.5 : 1); b.a += b.dir * b.w * dt; });
+    this.arms.forEach((b, i) => { if (i && e > 14 && !b.on) { b.on = 1; K.sfx('turn'); this.pop(800, 300, '¡Van dos!', K.C.rojo); } if (!b.on) return; b.w = Math.min(5.4, (i ? 1.1 : 1.5) + (e - i * 14) * (i ? 0.06 : 0.075)) * (this.boost ? 1.5 : 1); b.a += b.dir * b.w * dt; });
     this.bodies(dt, { speed: 280, dash: 420, push: 430, cd: 1.2 });
     this.alive().forEach(p => {
       const m = p.g; m.hit = Math.max(0, m.hit - dt);
@@ -33,10 +33,10 @@ K.register(class extends K.BaseMinigame {
     K.scene(g, 'cielo'); const X = 800, Y = 530, T = 0.6, R = this.R + 14;
     const guy = p => { const m = p.g, y = Y + m.y * T - m.z + m.fall * m.fall * 700; if (y > 1100) return; if (m.z && !m.fall) { g.fillStyle = 'rgba(40,20,60,.3)'; K.ell(g, X + m.x, Y + m.y * T, 30, 8); } this.guy(g, p, X + m.x, y, 104, t, m.fall ? { rot: m.fall * 7, mood: 'ko', shadow: false, noName: true } : { shadow: !m.z, rot: m.stun ? m.stun * 9 : 0 }); };
     this.ps.filter(p => !p.g.alive && p.g.y < 0).forEach(guy);
-    for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#fff' : '#ff4f8b'; g.beginPath(); g.ellipse(X, Y, R, R * T, 0, i / 26 * Math.PI, (i + 1) / 26 * Math.PI); g.ellipse(X, Y + 60, R, R * T, 0, (i + 1) / 26 * Math.PI, i / 26 * Math.PI, true); g.fill(); }
-    ['#ffd257', '#ff9ec4', '#ffd257', '#ff9ec4'].forEach((c, i) => { g.fillStyle = c; const q = R * (1 - i * 0.2); K.ell(g, X, Y, q, q * T); });
-    const arm = (b, i) => { const c = Math.cos(b.a), s = Math.sin(b.a) * T, n = 11; for (let k = 1; k <= n; k++) { const d = k / n * (R - 6); g.fillStyle = 'rgba(40,20,60,.25)'; K.ell(g, X + c * d, Y + s * d + 6, 22, 10); } for (let k = 1; k <= n; k++) { const d = k / n * (R - 6), o = s < 0 ? n + 1 - k : k, e = o / n * (R - 6); g.fillStyle = o % 2 ? (i ? '#2f7de1' : '#e63946') : '#fff'; K.ell(g, X + c * e, Y + s * e - 20, 24, 24); } };
-    const hub = () => { g.fillStyle = '#64309b'; K.rr(g, X - 58, Y - 96, 116, 120, 30); g.fill(); g.fillStyle = '#9450d6'; K.ell(g, X, Y - 94, 60, 34); g.fillStyle = '#ffc21a'; K.ell(g, X, Y - 102, 26, 16); };
+    for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? K.C.blanco : K.C.rojo; g.beginPath(); g.ellipse(X, Y, R, R * T, 0, i / 26 * Math.PI, (i + 1) / 26 * Math.PI); g.ellipse(X, Y + 60, R, R * T, 0, (i + 1) / 26 * Math.PI, i / 26 * Math.PI, true); g.fill(); }
+    [K.C.arena, K.C.rosa, K.C.arena, K.C.rosa].forEach((c, i) => { g.fillStyle = c; const q = R * (1 - i * 0.2); K.ell(g, X, Y, q, q * T); });
+    const arm = (b, i) => { const c = Math.cos(b.a), s = Math.sin(b.a) * T, n = 11; for (let k = 1; k <= n; k++) { const d = k / n * (R - 6); g.fillStyle = 'rgba(40,20,60,.25)'; K.ell(g, X + c * d, Y + s * d + 6, 22, 10); } for (let k = 1; k <= n; k++) { const d = k / n * (R - 6), o = s < 0 ? n + 1 - k : k, e = o / n * (R - 6); g.fillStyle = o % 2 ? (i ? K.C.azul : K.C.rojo) : K.C.blanco; K.ell(g, X + c * e, Y + s * e - 20, 24, 24); } };
+    const hub = () => { g.fillStyle = K.C.morado; K.rr(g, X - 58, Y - 96, 116, 120, 30); g.fill(); g.fillStyle = K.C.lila; K.ell(g, X, Y - 94, 60, 34); g.fillStyle = K.C.amarillo; K.ell(g, X, Y - 102, 26, 16); };
     const L = this.arms.filter(b => b.on).map((b, i) => ({ y: Math.sin(b.a) * R * 0.5, f: () => arm(b, this.arms.indexOf(b)) })); L.push({ y: 0, f: hub }); this.alive().forEach(p => L.push({ y: p.g.y, f: () => guy(p) }));
     L.sort((a, b) => a.y - b.y).forEach(o => o.f()); this.ps.filter(p => !p.g.alive && p.g.y >= 0).forEach(guy);
   }

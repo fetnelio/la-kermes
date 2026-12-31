@@ -3,12 +3,12 @@ K.chest = function (g, x, y, v, nc, op, isBomb, wob) {
       const w = Math.min(190, 1150 / nc); g.save(); g.translate(x, y); g.scale(w / 190, w / 190); g.rotate(wob * 0.008);
       g.fillStyle = 'rgba(40,20,60,.25)'; K.ell(g, 0, 4, 112, 20);
       if (op) {
-        g.fillStyle = '#6b3514'; K.rr(g, -95, -205, 190, 72, 26); g.fill(); g.fillStyle = '#3a1a08'; K.rr(g, -88, -140, 176, 40, 8); g.fill();
-        if (isBomb) { g.fillStyle = '#1d1330'; K.ell(g, 0, -140, 44, 44); g.strokeStyle = '#ffc21a'; g.lineWidth = 7; g.beginPath(); g.moveTo(24, -178); g.quadraticCurveTo(44, -206, 62, -190); g.stroke(); g.fillStyle = '#ff7a1a'; K.ell(g, 64, -190, 11, 11); }
-        else { g.fillStyle = '#ffc21a'; [-60, -30, 0, 30, 60, -45, -15, 15, 45].forEach((q, k) => K.ell(g, q, k > 4 ? -146 : -128, 20, 17)); }
-      } else { g.fillStyle = '#b8651f'; g.beginPath(); g.moveTo(-95, -108); g.bezierCurveTo(-95, -200, 95, -200, 95, -108); g.fill(); g.fillStyle = '#ffc21a'; g.fillRect(-70, -164, 18, 56); g.fillRect(52, -164, 18, 56); }
-      g.fillStyle = '#9a4d14'; K.rr(g, -95, -112, 190, 112, 12); g.fill(); g.fillStyle = '#ffc21a'; g.fillRect(-95, -112, 190, 12); g.fillRect(-70, -112, 18, 112); g.fillRect(52, -112, 18, 112);
-      g.fillStyle = '#fff'; K.ell(g, 0, -52, 42, 42); K.text(g, String(v), 0, -50, 58, '#4a2460');
+        g.fillStyle = K.C.cafe; K.rr(g, -95, -205, 190, 72, 26); g.fill(); g.fillStyle = K.C.noche; K.rr(g, -88, -140, 176, 40, 8); g.fill();
+        if (isBomb) { g.fillStyle = K.C.noche; K.ell(g, 0, -140, 44, 44); g.strokeStyle = K.C.amarillo; g.lineWidth = 7; g.beginPath(); g.moveTo(24, -178); g.quadraticCurveTo(44, -206, 62, -190); g.stroke(); g.fillStyle = K.C.naranja; K.ell(g, 64, -190, 11, 11); }
+        else { g.fillStyle = K.C.amarillo; [-60, -30, 0, 30, 60, -45, -15, 15, 45].forEach((q, k) => K.ell(g, q, k > 4 ? -146 : -128, 20, 17)); }
+      } else { g.fillStyle = K.C.cuero; g.beginPath(); g.moveTo(-95, -108); g.bezierCurveTo(-95, -200, 95, -200, 95, -108); g.fill(); g.fillStyle = K.C.amarillo; g.fillRect(-70, -164, 18, 56); g.fillRect(52, -164, 18, 56); }
+      g.fillStyle = K.C.marron; K.rr(g, -95, -112, 190, 112, 12); g.fill(); g.fillStyle = K.C.amarillo; g.fillRect(-95, -112, 190, 12); g.fillRect(-70, -112, 18, 112); g.fillRect(52, -112, 18, 112);
+      g.fillStyle = K.C.blanco; K.ell(g, 0, -52, 42, 42); K.text(g, String(v), 2, -48, 48, K.C.violeta);
       g.restore();
     };
 K.register(class extends K.BaseMinigame {
@@ -36,16 +36,20 @@ K.register(class extends K.BaseMinigame {
     else if (st === 'open') {
       if (this.w < 1) return; this.w = 0; this.open++; const o = this.open; if (o >= this.nc) { this.st = 'rest'; return; }
       const who = ps.filter(p => p.g.pick === o); if (!who.length) this.w = 0.5;
-      if (o === this.bad) { K.sfx('boom'); who.forEach(p => { p.g.coins = Math.max(0, p.g.coins - 3); p.g.d = -1; p.fx('fall'); }); this.pop(this.cx(o), 400, who.length ? '−3' : '¡Bum!', '#e63946'); }
-      else if (who.length === 1) { K.sfx('coin'); who[0].g.coins += this.vals[o]; who[0].fx('good'); this.pop(this.cx(o), 400, '+' + this.vals[o], '#ffc21a'); }
-      else if (who.length) { K.sfx('none'); this.pop(this.cx(o), 400, '¡Repetido!', '#fff'); }
+      if (o === this.bad) { K.sfx('boom'); who.forEach(p => { p.g.coins = Math.max(0, p.g.coins - 3); p.g.d = -1; p.fx('fall'); }); this.pop(this.cx(o), 400, who.length ? '−3' : '¡Bum!', K.C.rojo); }
+      else if (who.length === 1) { K.sfx('coin'); who[0].g.coins += this.vals[o]; who[0].fx('good'); this.pop(this.cx(o), 400, '+' + this.vals[o], K.C.amarillo); }
+      else if (who.length) { K.sfx('none'); this.pop(this.cx(o), 400, '¡Repetido!', K.C.blanco); }
     } else if (this.w > 1.8) { if (this.r >= 5) this.end(); else this.round(); }
   }
   render(g, t) {
     K.scene(g, 'lobby'); const pick = this.st === 'pick';
-    if (this.r) { g.fillStyle = '#4a2460'; K.rr(g, 330, 112, 940, 90, 34); g.fill(); K.text(g, pick ? 'Uno de ustedes sabe dónde está la bomba' : 'A ver esos cofres…', 800, 159, 42, '#fff'); K.text(g, this.r === 5 ? 'Última ronda: ¡vale doble!' : 'Ronda ' + this.r + ' de 5', 800, 238, 38, '#ffc21a', { stroke: '#4a2460' }); if (pick) K.text(g, String(Math.max(0, Math.ceil(15 - this.w))), 800, 60, 60, '#fff', { stroke: '#4a2460' }); }
+    if (this.r) {
+      K.panel(g, 130, 112, 1340, 88, K.C.violeta, K.C.blanco, pick ? 'Uno de ustedes sabe dónde está la bomba' : 'A ver esos cofres…', 32);
+      K.text(g, this.r === 5 ? 'Última ronda: ¡vale doble!' : 'Ronda ' + this.r + ' de 5', 800, 240, 24, K.C.amarillo, { stroke: K.C.noche });
+      if (pick) K.panel(g, 728, 16, 144, 80, K.C.noche, K.C.blanco, String(Math.max(0, Math.ceil(15 - this.w))), 48);
+    }
     for (let i = 0; i < this.nc; i++) K.chest(g, this.cx(i), 590, this.vals[i], this.nc, this.open >= i, i === this.bad, pick ? Math.sin(t * 4 + i) * 3 : 0);
-    this.ps.forEach(p => { const m = p.g; this.guy(g, p, m.x, m.y, 108, t, { mood: m.d < 0 ? 'ko' : '' }); if (pick && m.pick >= 0) { g.fillStyle = '#36b04a'; K.ell(g, m.x, m.y - 140, 21, 21); g.strokeStyle = '#fff'; g.lineWidth = 6; g.beginPath(); g.moveTo(m.x - 9, m.y - 140); g.lineTo(m.x - 2, m.y - 132); g.lineTo(m.x + 10, m.y - 148); g.stroke(); } });
+    this.ps.forEach(p => { const m = p.g; this.guy(g, p, m.x, m.y, 108, t, { mood: m.d < 0 ? 'ko' : '' }); if (pick && m.pick >= 0) { g.fillStyle = K.C.verde; K.ell(g, m.x, m.y - 140, 21, 21); g.strokeStyle = K.C.blanco; g.lineWidth = 6; g.beginPath(); g.moveTo(m.x - 9, m.y - 140); g.lineTo(m.x - 2, m.y - 132); g.lineTo(m.x + 10, m.y - 148); g.stroke(); } });
   }
   rankKey(p) { return p.g.coins; }
   hudScore(p) { return p.g.coins + (p.g.coins === 1 ? ' moneda' : ' monedas'); }

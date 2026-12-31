@@ -32,23 +32,23 @@ K.register(class extends K.BaseMinigame {
       m.x = K.clamp(m.x, A.x0 + 36, A.x1 - 36); m.y = K.clamp(m.y, A.y0 + 36, A.y1 - 20);
       this.obs.forEach(o => { const qx = K.clamp(m.x, o[0], o[0] + o[2]), qy = K.clamp(m.y, o[1], o[1] + o[3]); let dx = m.x - qx, dy = m.y - qy, d = Math.hypot(dx, dy); if (d < 34) { if (!d) { dx = 800 - m.x; dy = 0; d = Math.abs(dx); } m.x = qx + dx / d * 34; m.y = qy + dy / d * 34; } });
       this.items = this.items.filter(q => { if (q.wait > 0 || m.bag.length >= 3 || Math.hypot(q.x - m.x, q.y - m.y) > 62) return true; m.bag.push(q.v); K.sfx('sil'); return false; });
-      const z = this.zones[m.i]; if (m.bag.length && Math.hypot(z[0] - m.x, z[1] - m.y) < 80) { const s = m.bag.reduce((a, b) => a + b, 0); m.pts += s; m.bag = []; this.pop(z[0], z[1] - 110, '+' + s, '#ffc21a'); K.sfx('coin'); p.fx('good'); }
+      const z = this.zones[m.i]; if (m.bag.length && Math.hypot(z[0] - m.x, z[1] - m.y) < 80) { const s = m.bag.reduce((a, b) => a + b, 0); m.pts += s; m.bag = []; this.pop(z[0], z[1] - 110, '+' + s, K.C.amarillo); K.sfx('coin'); p.fx('good'); }
     });
     if (!this.time) this.end();
   }
   fruit(g, x, y, v) {
-    if (v === 3) { g.fillStyle = '#d18a00'; K.ell(g, x, y, 25, 27); g.fillStyle = '#ffd257'; K.ell(g, x - 2, y - 2, 21, 23); g.fillStyle = '#fff'; K.ell(g, x - 9, y - 10, 5, 7); }
-    else { g.fillStyle = '#a81f2d'; K.ell(g, x, y, 20, 19); g.fillStyle = '#e63946'; K.ell(g, x - 2, y - 2, 17, 16); }
-    g.fillStyle = '#1d7530'; K.ell(g, x + 7, y - (v === 3 ? 28 : 21), 10, 5, -0.5);
+    if (v === 3) { g.fillStyle = K.C.mostaza; K.ell(g, x, y, 25, 27); g.fillStyle = K.C.arena; K.ell(g, x - 2, y - 2, 21, 23); g.fillStyle = K.C.blanco; K.ell(g, x - 9, y - 10, 5, 7); }
+    else { g.fillStyle = K.C.bordo; K.ell(g, x, y, 20, 19); g.fillStyle = K.C.rojo; K.ell(g, x - 2, y - 2, 17, 16); }
+    g.fillStyle = K.C.bosque; K.ell(g, x + 7, y - (v === 3 ? 28 : 21), 10, 5, -0.5);
   }
   render(g, t) {
-    const A = this.A; g.fillStyle = '#23b5c4'; g.fillRect(0, 0, 1600, 900); g.fillStyle = '#4a2460'; K.rr(g, A.x0 - 22, A.y0 - 22, A.x1 - A.x0 + 44, A.y1 - A.y0 + 44, 40); g.fill();
-    g.fillStyle = '#7bc950'; K.rr(g, A.x0, A.y0, A.x1 - A.x0, A.y1 - A.y0, 26); g.fill();
-    g.fillStyle = '#8fd763'; for (let i = 0; i < 6; i++) g.fillRect(A.x0 + 60 + i * 240, A.y0, 120, A.y1 - A.y0);
-    g.fillStyle = '#b8733a'; K.ell(g, 800, 525, 230, 165); g.fillStyle = '#c98748'; K.ell(g, 800, 520, 215, 150);
-    this.zones.forEach((z, i) => { const p = this.ps[i], k = K.chars[p.char]; g.fillStyle = '#fff'; K.ell(g, z[0], z[1], 92, 68); g.fillStyle = k.c; K.ell(g, z[0], z[1], 82, 59); g.fillStyle = k.d; K.ell(g, z[0], z[1], 58, 40); K.text(g, String(p.g.pts), z[0], z[1] + 2, 48, '#fff'); });
-    this.obs.forEach(o => { g.fillStyle = '#8a4a16'; K.rr(g, o[0], o[1] + 6, o[2], o[3], 12); g.fill(); g.fillStyle = '#e0b04a'; K.rr(g, o[0], o[1] - 34, o[2], o[3], 14); g.fill(); g.strokeStyle = '#b07a1c'; g.lineWidth = 5; [30, 65, 100].forEach(q => { g.beginPath(); g.moveTo(o[0] + q, o[1] - 32); g.lineTo(o[0] + q, o[1] + o[3] - 36); g.stroke(); }); });
-    const all = this.items.map(q => ({ y: q.y, f: () => { g.fillStyle = 'rgba(40,20,60,.25)'; K.ell(g, q.x, q.y + 16, 18, 7); this.fruit(g, q.x, q.y - q.z, q.v); } })).concat(this.ps.map(p => ({ y: p.g.y, f: () => { const m = p.g; this.guy(g, p, m.x, m.y + 22, 104, t, { alpha: m.imm && Math.sin(t * 40) > 0 ? 0.5 : 1 }); m.bag.forEach((v, i) => this.fruit(g, m.x, m.y - 104 - i * 38, v)); if (m.dash) { g.strokeStyle = '#fff'; g.lineWidth = 7; g.beginPath(); g.arc(m.x, m.y - 25, 100, 0, 7); g.stroke(); } } })));
+    const A = this.A; g.fillStyle = K.C.turquesa; g.fillRect(0, 0, 1600, 900); g.fillStyle = K.C.violeta; K.rr(g, A.x0 - 22, A.y0 - 22, A.x1 - A.x0 + 44, A.y1 - A.y0 + 44, 40); g.fill();
+    g.fillStyle = K.C.pasto; K.rr(g, A.x0, A.y0, A.x1 - A.x0, A.y1 - A.y0, 26); g.fill();
+    g.fillStyle = K.C.lima; for (let i = 0; i < 6; i++) g.fillRect(A.x0 + 60 + i * 240, A.y0, 120, A.y1 - A.y0);
+    g.fillStyle = K.C.cuero; K.ell(g, 800, 525, 230, 165); g.fillStyle = K.C.cuero; K.ell(g, 800, 520, 215, 150);
+    this.zones.forEach((z, i) => { const p = this.ps[i], k = K.chars[p.char]; g.fillStyle = K.C.blanco; K.ell(g, z[0], z[1], 92, 68); g.fillStyle = k.c; K.ell(g, z[0], z[1], 82, 59); g.fillStyle = k.d; K.ell(g, z[0], z[1], 58, 40); K.text(g, String(p.g.pts), z[0], z[1] + 2, 40, K.C.blanco); });
+    this.obs.forEach(o => { g.fillStyle = K.C.marron; K.rr(g, o[0], o[1] + 6, o[2], o[3], 12); g.fill(); g.fillStyle = K.C.arena; K.rr(g, o[0], o[1] - 34, o[2], o[3], 14); g.fill(); g.strokeStyle = K.C.cuero; g.lineWidth = 5; [30, 65, 100].forEach(q => { g.beginPath(); g.moveTo(o[0] + q, o[1] - 32); g.lineTo(o[0] + q, o[1] + o[3] - 36); g.stroke(); }); });
+    const all = this.items.map(q => ({ y: q.y, f: () => { g.fillStyle = 'rgba(29,19,48,.35)'; K.ell(g, q.x, q.y + 16, 18, 7); this.fruit(g, q.x, q.y - q.z, q.v); } })).concat(this.ps.map(p => ({ y: p.g.y, f: () => { const m = p.g; this.guy(g, p, m.x, m.y + 22, 104, t, { alpha: m.imm && Math.sin(t * 40) > 0 ? 0.5 : 1 }); m.bag.forEach((v, i) => this.fruit(g, m.x, m.y - 104 - i * 38, v)); if (m.dash) { g.strokeStyle = K.C.blanco; g.lineWidth = 7; g.beginPath(); g.arc(m.x, m.y - 25, 100, 0, 7); g.stroke(); } } })));
     all.sort((a, b) => a.y - b.y).forEach(o => o.f());
   }
   rankKey(p) { return p.g.pts; }

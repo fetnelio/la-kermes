@@ -2,7 +2,7 @@
 const fs = require('fs'), vm = require('vm'), path = require('path'), N = +process.argv[2] || 100;
 const dir = path.join(__dirname, '../public/js/'); let bad = 0;
 const ctx = vm.createContext({ console }); const run = f => vm.runInContext(fs.readFileSync(dir + f, 'utf8'), ctx, { filename: f });
-run('config.js'); vm.runInContext('K.sfx=()=>{};K.chars=Array(8).fill({c:"",d:""});', ctx); run('base.js'); ['barredora', 'paredones', 'crecida', 'plataforma', 'cosecha', 'luzroja', 'memoria', 'bomba', 'botin'].forEach(g => run('games/' + g + '.js'));
+run('config.js'); run('estilo.js'); vm.runInContext('K.sfx=()=>{};K.chars=Array(8).fill({c:"",d:""});', ctx); run('base.js'); ['barredora', 'paredones', 'crecida', 'plataforma', 'cosecha', 'luzroja', 'memoria', 'bomba', 'botin'].forEach(g => run('games/' + g + '.js'));
 run('olimpo.js'); run('olimpo2.js'); run('circo.js');
 const K = vm.runInContext('K', ctx);
 const pick = process.argv[3] ? process.argv[3].split(',') : K.order;
