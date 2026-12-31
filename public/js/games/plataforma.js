@@ -4,7 +4,7 @@
 K.register(class extends K.BaseMinigame {
   static get REGEN() { return 3; }
   static get STOP() { return 28; }
-  static get info() { return { id: 'plataforma', surv: 1, music: 'sup', title: 'Plataforma Colapsable', rule: 'Lo que pisás se rompe. No te quedes quieto y sé el último en caer.', how: 'Palanca para moverte. Empujar: envión contra los demás.', stick: true, b: 'Empujar', time: 45 }; }
+  static get info() { return { id: 'plataforma', surv: 1, music: 'sup', title: 'Plataforma Colapsable', rule: 'Lo que pisás se rompe. No te quedes quieto y no te caigas: tenés 3 vidas.', how: 'Palanca para moverte. Empujar: envión contra los demás.', stick: true, b: 'Empujar', time: 45 }; }
   setup() {
     this.S = 80; this.T = 0.62; this.tiles = []; this.quake = 5; this.pct = 0.06;
     const w = Math.sqrt(3) * this.S;
@@ -14,7 +14,6 @@ K.register(class extends K.BaseMinigame {
   }
   under(x, y) { let b = null, d = 1e9; this.tiles.forEach(t => { const e = Math.hypot(t.x - x, t.y - y); if (e < d) { d = e; b = t; } }); return d < this.S * 1.02 ? b : null; }
   crack(t) { if (t.st === 'INTACTA') { t.st = 'AGRIETADA'; t.t = 0; } }
-  haunt() { const v = this.alive()[Math.floor(Math.random() * this.alive().length)]; this.tiles.filter(t => t.st === 'INTACTA').sort((a, b) => Math.hypot(a.x - v.g.x, a.y - v.g.y) - Math.hypot(b.x - v.g.x, b.y - v.g.y)).slice(1, 4).forEach(t => this.crack(t)); return 'Agrietar'; }
   bot(p, dt) {
     const m = p.g; m.think = (m.think || 0) - dt;
     const good = t => t.st === 'INTACTA';
@@ -24,6 +23,10 @@ K.register(class extends K.BaseMinigame {
     }
     if (m.goal) this.steer(p, m.goal.x, m.goal.y);
     const f = this.near(p, this.alive()); if (f.d < 110 && Math.random() < dt * 1.2) p.in.tb = 1;
+  }
+  respawn(p) { // sobre una baldosa sana y lejos del resto; si no queda ninguna, vuelve a aparecer una
+    const far = t => Math.min.apply(null, this.alive().filter(q => q !== p).map(q => Math.hypot(q.g.x - t.x, q.g.y - t.y)).concat(999)), ok = this.tiles.filter(t => t.st === 'INTACTA'), t = (ok.length ? ok : this.tiles).slice().sort((a, b) => far(b) - Math.hypot(b.x, b.y) * 0.4 - far(a) + Math.hypot(a.x, a.y) * 0.4)[0];
+    t.st = 'INTACTA'; t.t = 0; Object.assign(p.g, { x: t.x, y: t.y, goal: null });
   }
   update(dt) {
     this.quake -= dt;
@@ -35,9 +38,9 @@ K.register(class extends K.BaseMinigame {
       else if (t.st === 'CAIDA' && t.t > this.constructor.REGEN && this.time > this.constructor.STOP) { t.st = 'INTACTA'; t.t = 0; t.born = 0.3; }
     });
     this.bodies(dt, { speed: 300, dash: 520, push: 480, cd: 1.5 });
-    this.alive().forEach(p => { const t = this.under(p.g.x, p.g.y); if (!t || t.st === 'CAIDA') { this.kill(p); K.sfx('fall'); } else this.crack(t); });
+    this.alive().forEach(p => { const t = this.under(p.g.x, p.g.y); if (!t || t.st === 'CAIDA') { if (this.kill(p)) K.sfx('fall'); } else this.crack(t); });
     this.ps.forEach(p => { if (!p.g.alive) p.g.fall += dt; });
-    if (this.alive().length <= 1 || !this.time) this.end();
+    if (this.over() || !this.time) this.end();
   }
   render(g, t) {
     K.scene(g, 'cielo');

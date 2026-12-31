@@ -51,9 +51,9 @@ if (typeof document !== 'undefined') Object.keys(K.C).forEach(n => document.docu
   };
   const write = (g, t) => {
     g.globalAlpha = t.alpha; g.font = t.px + 'px Press, monospace'; g.textAlign = t.al; g.textBaseline = 'middle';
-    const u = t.px / 8, x0 = t.x - (t.al === 'center' ? t.s.length / 2 : t.al === 'right' ? t.s.length : 0) * t.px, s = t.s.replace(/[ÁÉÍÓÚ]/g, v => 'AEIOU'['ÁÉÍÓÚ'.indexOf(v)]);
+    const u = t.px / 8, x0 = t.x - (t.al === 'center' ? t.s.length / 2 : t.al === 'right' ? t.s.length : 0) * t.px, s = t.s.replace(/[ÁÉÍÓÚÑ]/g, v => 'AEIOUN'['ÁÉÍÓÚÑ'.indexOf(v)]);
     // La letra no trae mayúsculas con tilde: se dibuja encima. Todas las letras miden px de ancho.
-    const put = (dx, dy) => { g.fillText(s, t.x + dx, t.y + dy); for (let i = 0; i < s.length; i++) if (s[i] !== t.s[i]) { g.fillRect(x0 + i * t.px + 3 * u + dx, t.y - 5.5 * u + dy, 2 * u, u); g.fillRect(x0 + i * t.px + 4 * u + dx, t.y - 6.5 * u + dy, 2 * u, u); } };
+    const put = (dx, dy) => { g.fillText(s, t.x + dx, t.y + dy); for (let i = 0; i < s.length; i++) if (t.s[i] === 'Ñ') [[2, 6.5, 2], [6, 6.5, 1], [1, 5.5, 1], [4, 5.5, 2]].forEach(r => g.fillRect(x0 + (i * 8 + r[0]) * u + dx, t.y - r[1] * u + dy, r[2] * u, u)); else if (s[i] !== t.s[i]) { g.fillRect(x0 + i * t.px + 3 * u + dx, t.y - 5.5 * u + dy, 2 * u, u); g.fillRect(x0 + i * t.px + 4 * u + dx, t.y - 6.5 * u + dy, 2 * u, u); } };
     if (t.st) { g.fillStyle = t.st; const o = t.px > 60 ? 8 : 4; [[-o, 0], [o, 0], [0, -o], [0, o], [o, o]].forEach(d => put(d[0], d[1])); }
     g.fillStyle = t.c; put(0, 0); g.globalAlpha = 1;
   };
@@ -67,6 +67,7 @@ if (typeof document !== 'undefined') Object.keys(K.C).forEach(n => document.docu
     g.fillStyle = K.C.noche; g.fillRect(x + 8, y + 8, w, h); g.fillStyle = edge || K.C.blanco; g.fillRect(x, y, w, h); g.fillStyle = fill; g.fillRect(x + 4, y + 4, w - 8, h - 8);
     if (s) { while (px > 16 && s.length * px > w - 32) px -= 8; K.text(g, s, x + w / 2, y + h / 2 + 2, px, c || K.C.blanco); }
   };
+  K.heart = (g, x, y, on) => { g.fillStyle = on ? K.C.rojo : K.C.gris; [[4, 0, 8, 4], [16, 0, 8, 4], [0, 4, 28, 8], [4, 12, 20, 4], [8, 16, 12, 4], [12, 20, 4, 4]].forEach(r => g.fillRect(x + r[0], y + r[1], r[2], r[3])); };
   // Retrato pixelado para carteles y celulares.
   K.portrait = c => { c.width = 40; c.height = 47; const g = c.getContext('2d'); K.guy(g, 20, 44, 33, +c.dataset.c, { shadow: false }); K.snap(g, 40, 47); };
 })();

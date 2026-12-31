@@ -4,8 +4,8 @@ K.startPad = code => {
   document.body.className = 'pad';
   let pid = store.get('pid'); if (!pid) { pid = K.uid(); store.set('pid', pid); }
   let name = store.get('name') || '', ch = +(store.get('ch') || Math.floor(Math.random() * 8)), joined = false;
-  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, cmd: { i: 0, v: '' }, in: 1 };
-  let tv = null, online = false, err = 0, key = '', listing = false, fxn = null;
+  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, txt: null, cmd: { i: 0, v: '' }, in: 1 };
+  let tv = null, online = false, err = 0, key = '', listing = false, fxn = null, sent = 0;
   const send = () => { if (joined) net.publish(me); };
   const net = K.connect({ role: 'pad', code, id: pid, onStatus: (ok, c) => { online = ok; if (c) err = c; render(); }, onPeers: l => { tv = l.length ? l[0].s : null; render(); } });
   const cmd = v => { me.cmd = { i: me.cmd.i + 1, v }; send(); buzz(20); };
@@ -41,7 +41,7 @@ K.startPad = code => {
       const head = '<div class="mid">' + guy(mine.c) + '<h2>' + E(mine.n) + '</h2>';
       k = mine.c + '|' + v.k + '|' + [v.cap, v.rdy, v.r, v.g, v.pl].join();
       if (v.k === 'lobby') {
-        html = (v.cap ? '<div class="mid"><h2>' + E(mine.n) + '</h2>' : head) + '<p id="msg"></p>' + (v.cap && listing ? '<div class="menu"><button id="ls">Volver</button>' + K.cats().map(c => '<h3>' + c[0] + '</h3><div class="two sm">' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</div>').join('') + '</div>' : v.cap ? '<div class="menu"><button class="go" data-v="corona">La Corona</button><div class="two"><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="todos">3 al azar</button><button id="ls">Elegir juego</button><button data-v="bot-">- Bot</button><button data-v="bot+">+ Bot</button></div></div>' : '<p>Cuando estén todos, arranca el primero que entró.</p>') + '</div>';
+        html = (v.cap ? '<div class="mid"><h2>' + E(mine.n) + '</h2>' : head) + '<p id="msg"></p>' + (v.cap && listing ? '<div class="menu"><button id="ls">Volver</button>' + K.cats().map(c => '<h3>' + c[0] + '</h3><div class="two sm">' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</div>').join('') + '</div>' : v.cap ? '<div class="menu"><button class="go" data-v="corona">La Corona</button><div class="two"><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="pal">Palabras</button><button data-v="todos">3 al azar</button><button id="ls" class="full">Elegir juego</button><button data-v="bot-">- Bot</button><button data-v="bot+">+ Bot</button></div></div>' : '<p>Cuando estén todos, arranca el primero que entró.</p>') + '</div>';
         k += listing; wire = () => { const b = document.getElementById('ls'); if (b) b.onclick = () => { listing = !listing; render(); }; };
       } else if (v.k === 'intro') html = head + '<p class="bigp">' + K.games[v.g].info.how + '</p>' + (v.rdy ? '<p class="bigp">¡Listo! Mirá la tele.</p>' : '<button class="go" id="rdy">¡Listo!</button>') + '</div>';
       if (v.k === 'intro') wire = () => { const b = document.getElementById('rdy'); if (b) b.onclick = () => { me.na++; send(); buzz(20); }; };
@@ -52,13 +52,41 @@ K.startPad = code => {
         html = '<div class="mid pick"><h2>' + (v.tip >= 0 ? 'La bomba está en el cofre de ' + v.o[v.tip] : 'No sabés dónde está la bomba') + '</h2><p>' + (v.tip >= 0 ? 'Sólo lo ves vos. Avisá… o mentí.' : 'Preguntá. Quizás te digan la verdad.') + '</p><div class="chests n' + v.o.length + '">' + v.o.map((x, i) => '<button data-p="' + i + '" class="' + (i === v.tip ? 'bomb' : '') + '">' + x + '</button>').join('') + '</div><p>Podés cambiar hasta que elijan todos.</p></div>';
         wire = () => app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { me.pick = { r: v.r, v: +b.dataset.p }; send(); buzz(20); app.querySelectorAll('[data-p]').forEach(q => q.classList.toggle('on', q === b)); }; });
       }
+      else if (v.k === 'opts') { // elegir una
+        me.pick = null; const c = v.c || 2;
+        html = '<div class="mid"><h2>' + E(v.t) + '</h2><div class="opts c' + c + '">' + (v.h || []).map(x => '<b>' + E(x) + '</b>').join('') + v.o.map((x, i) => { const n = v.h ? i % 3 * 3 + Math.floor(i / 3) : i, s = v.o[n]; return '<button data-p="' + n + '"' + (s ? '' : ' disabled') + '>' + E(s || '-') + '</button>'; }).join('') + '</div></div>';
+        wire = () => app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { me.pick = { r: v.r, v: +b.dataset.p }; send(); buzz(20); app.querySelectorAll('[data-p]').forEach(q => q.classList.toggle('on', q === b)); }; });
+      }
+      else if (v.k === 'txt') { // escribir y mandar
+        const at = ' id="tx" maxlength="' + v.n + '" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Tu respuesta"';
+        html = '<form class="mid top"><h2>' + E(v.t) + '</h2><p id="msg"></p>' + (v.big ? '<textarea rows="3" autocapitalize="sentences"' + at + '></textarea>' : '<input autocapitalize="off"' + at + '>') + '<button class="go">Mandar</button></form>';
+        wire = () => {
+          const t = document.getElementById('tx'), go = e => { if (e) e.preventDefault(); const s = t.value.trim(); if (!s) return; me.txt = { r: v.r, s, i: ++sent }; send(); buzz(20); if (!v.big) t.value = ''; t.focus(); };
+          app.querySelector('form').onsubmit = go; t.onkeydown = e => { if (e.key === 'Enter') go(e); }; t.focus();
+        };
+      }
+      else if (v.k === 'form') { // varios renglones: viajan mientras se escriben
+        const old = me.txt && me.txt.r === v.r && Array.isArray(me.txt.s) ? me.txt.s : [];
+        html = '<form class="mid top form"><h2>Con <b>' + E(v.t) + '</b></h2><p id="msg"></p>' + v.f.map((f, i) => '<label>' + E(f) + '<input maxlength="' + v.n + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + E(old[i] || '') + '"></label>').join('') + '<button class="go" disabled>' + E(v.b) + '</button></form>';
+        wire = () => {
+          const I = [].slice.call(app.querySelectorAll('input')), b = app.querySelector('.go'), l = v.t.toLowerCase();
+          const up = d => { const s = I.map(x => x.value.trim()), ok = s.map(x => { const q = K.norm(x); return q.length > 1 && q[0] === l; }); I.forEach((x, i) => x.classList.toggle('no', !!s[i] && K.norm(s[i])[0] !== l)); b.disabled = ok.indexOf(false) >= 0; me.txt = { r: v.r, s, d: d && !b.disabled ? 1 : 0 }; send(); };
+          I.forEach((x, i) => { x.oninput = () => up(0); x.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); if (I[i + 1]) I[i + 1].focus(); else x.blur(); } }; });
+          app.querySelector('form').onsubmit = e => { e.preventDefault(); up(1); buzz(40); }; up(0); if (!old.length) I[0].focus();
+        };
+      }
+      else if (v.k === 'vote') { // marcar varias
+        const on = {}; me.txt = null;
+        html = '<div class="mid"><h2>' + E(v.t) + '</h2><p>Tocá las que no valen.</p><div class="opts c2 vote">' + v.o.map((x, i) => '<button data-p="' + i + '">' + E(x) + '</button>').join('') + '</div></div>';
+        wire = () => app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { const i = b.dataset.p; on[i] = !on[i]; b.classList.toggle('on', on[i]); me.txt = { r: v.r, s: Object.keys(on).filter(q => on[q]).map(Number) }; send(); buzz(20); }; });
+      }
       else if (v.k === 'ctl') {
-        k += v.s + v.a + v.b + v.dead + v.row;
+        k += v.s + v.a + v.b + v.row;
         const btn = (id, l) => (l ? '<div class="act" id="' + id + '"><span>' + E(l.toUpperCase()) + '</span></div>' : '');
         html = '<div class="ctl' + (v.s ? '' : ' nost') + (v.row ? ' lado' : '') + '">' + (v.s ? '<div id="zone"><div id="base"><div id="knob"></div></div></div>' : '') + '<div class="acts">' + btn('ba', v.a) + btn('bb', v.b) + '</div><p id="msg"></p></div>';
         wire = () => { if (v.s) stick(); ['a', 'b'].forEach(q => { const b = document.getElementById('b' + q); if (b) press(b, q); }); };
       }
-      document.body.classList.toggle('hot', !!v.hot); document.body.classList.toggle('ghost', !!v.dead);
+      document.body.classList.toggle('hot', !!v.hot);
       if (fxn !== null && mine.f[0] !== fxn) { const f = mine.f[1]; buzz(f === 'fall' ? [120, 60, 200] : f === 'hit' ? 70 : f === 'tip' ? [40, 40, 40] : [30, 50, 30]); document.body.classList.remove('fl-fall', 'fl-good', 'fl-hit'); void document.body.offsetWidth; document.body.classList.add('fl-' + f); }
       fxn = mine.f[0];
     }
@@ -93,6 +121,6 @@ K.startPad = code => {
   }
   // Si suena el teléfono o cambian de app, que el personaje no quede corriendo solo.
   document.addEventListener('visibilitychange', () => { if (document.hidden) { neutral(); send(); } });
-  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('contextmenu', e => { if (!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); });
   render();
 };

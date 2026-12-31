@@ -13,7 +13,7 @@ const MOCK = () => {
 };
 (async () => {
   const srv = spawn('node', [path.join(__dirname, '../server.js')], { env: { ...process.env, PORT } }); await sleep(600);
-  const b = await chromium.launch(); const errs = [];
+  const b = await chromium.launch(); const errs = []; let maxs = 0;
   try {
     const watch = p => { p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message)); return p; };
     const base = await b.newContext({ viewport: { width: 1280, height: 720 } }); if (ROOM) await base.addInitScript(MOCK);
@@ -57,12 +57,41 @@ const MOCK = () => {
       else if (id === 'platos') { await ev(pads[1], '#ba', 'pointerdown'); await sleep(100); assert.strictEqual(await tv.evaluate(() => K.debug.players()[1].g.msg), '¡Fallo!'); await ev(pads[1], '#ba', 'pointerup'); }
       else if (id === 'trapecio') { await sleep(300); await ev(pads[1], '#ba', 'pointerdown'); await sleep(120); assert(await tv.evaluate(() => K.debug.players()[1].g.fly || K.debug.players()[1].g.stun > 0), 'se suelta'); await ev(pads[1], '#ba', 'pointerup'); }
       else if (id === 'barredora') {
-        await tv.evaluate(() => { const g = K.debug.game(); g.kill(K.debug.players()[1]); K.debug.players()[1].g.hcd = 0; }); await pads[1].waitForSelector('.ghost #bb'); await sleep(150);
-        await ev(pads[1], '#bb', 'pointerdown'); await sleep(150); assert(await tv.evaluate(() => K.debug.game().boost > 0 && K.debug.players()[1].g.hcd > 3), 'travesura'); await ev(pads[1], '#bb', 'pointerup');
+        const kill = () => tv.evaluate(() => { const g = K.debug.game(), p = K.debug.players()[1]; p.g.safe = 0; g.kill(p); return p.g.lives; });
+        assert.strictEqual(await kill(), 2); await pads[1].waitForFunction(() => /volvés/.test(document.getElementById('msg').textContent)); await tv.waitForFunction(() => K.debug.players()[1].g.alive);
+        await tv.evaluate(() => { K.debug.players()[1].g.lives = 1; }); assert.strictEqual(await kill(), 0); await pads[1].waitForFunction(() => /sin vidas/.test(document.getElementById('msg').textContent)); await pads[1].screenshot({ path: OUT + '/pad-sinvidas.png' });
+        await tv.evaluate(() => { const m = K.debug.players()[1].g; m.lives = 1; m.back = 0; }); await pads[1].waitForSelector('#ba');
+      }
+      else if (id === 'tablero') {
+        await tv.evaluate(() => { const g = K.debug.game(); g.boss = K.debug.players()[1]; g.go('elige'); }); await pads[1].waitForSelector('.opts.c3'); await pads[1].screenshot({ path: OUT + '/pad-tablero-elige.png' }); await tv.screenshot({ path: OUT + '/tablero-elige.png' });
+        await pads[1].click('[data-p="0"]'); await pads[1].waitForSelector('#ba'); await tv.evaluate(() => { K.debug.players()[3].g.buzz = 99; }); await sleep(150); await tv.screenshot({ path: OUT + '/tablero-pista.png' });
+        await ev(pads[1], '#ba', 'pointerdown'); await ev(pads[1], '#ba', 'pointerup'); await pads[1].waitForSelector('.opts.c2'); await pads[1].screenshot({ path: OUT + '/pad-tablero-contesta.png' });
+        const ok = () => tv.evaluate(() => { const g = K.debug.game(); return g.opts.indexOf(g.c.q[1]); }), val = await tv.evaluate(() => K.debug.game().val);
+        await pads[1].click('[data-p="' + (await ok() + 1) % 4 + '"]'); await pads[2].waitForSelector('#ba'); await tv.evaluate(() => { K.debug.players()[3].g.buzz = 99; }); assert.strictEqual(await tv.evaluate(() => K.debug.players()[1].g.pts), -val); // erró: resta y hay rebote
+        await ev(pads[2], '#ba', 'pointerdown'); await ev(pads[2], '#ba', 'pointerup'); await pads[2].waitForSelector('.opts.c2'); await tv.screenshot({ path: OUT + '/tablero-rebote.png' }); await pads[2].click('[data-p="' + await ok() + '"]'); await tv.waitForFunction(v => K.debug.players()[2].g.pts === v, val);
+      }
+      else if (id === 'letras') {
+        await pads[1].waitForSelector('#tx'); await pads[1].fill('#tx', 'cualquiera'); await pads[1].click('.go'); await pads[1].waitForFunction(() => /no es/.test(document.getElementById('msg').textContent)); await pads[1].screenshot({ path: OUT + '/pad-letras-mal.png' });
+        const w = await tv.evaluate(() => K.norm(K.debug.game().word[0])); await pads[1].fill('#tx', w.toUpperCase()); await pads[1].press('#tx', 'Enter'); await tv.waitForFunction(() => K.debug.players()[1].g.pts > 0); await sleep(3500);
+      }
+      else if (id === 'tutti') {
+        await tv.evaluate(() => { K.debug.players()[3].g.at = 99; }); const W = i => tv.evaluate(i => K.datos.tutti[K.debug.game().l].map(c => c[i]), i);
+        const put = async (p, L) => { await p.waitForSelector('.form'); const I = await p.$$('input'); for (let i = 0; i < 4; i++) await I[i].fill(L[i]); }; const A = await W(0), B = await W(1);
+        await put(pads[0], A); await put(pads[2], [B[0], B[1], '', 'Zzz']); assert(await pads[2].evaluate(() => document.querySelector('.go').disabled)); await put(pads[1], [A[0].toLowerCase(), B[1], A[2] + 'xx', A[3]]);
+        await tv.screenshot({ path: OUT + '/tutti-escribe.png' }); await pads[1].screenshot({ path: OUT + '/pad-tutti-escribe.png' }); await pads[1].click('.go'); await tv.waitForFunction(() => K.debug.game().stop === K.debug.players()[1]);
+        await pads[0].waitForSelector('.vote'); await pads[2].waitForSelector('.vote'); for (const p of [pads[0], pads[2]]) await p.click('.vote button:has-text("xx")'); await sleep(300); await pads[0].screenshot({ path: OUT + '/pad-tutti-vota.png' });
+        await tv.evaluate(() => { K.debug.players()[3].g.a = ['', '', '', '']; K.debug.game().w = 99; }); await tv.waitForFunction(() => K.debug.game().st === 'fin'); assert.deepStrictEqual(await tv.evaluate(() => K.debug.players().map(p => p.g.sc)), [[5, 10, 10, 5], [5, 5, 0, 5], [10, 5, 0, 0], [0, 0, 0, 0]]);
+      }
+      else if (id === 'chamuyo') {
+        for (let i = 0; i < 3; i++) { await pads[i].waitForSelector('textarea'); await pads[i].fill('textarea', ['<i>Cosa</i> que se cuelga del techo para que no entren pájaros', 'Baile viejo', 'baile VIEJO.'][i]); if (!i) { await pads[0].screenshot({ path: OUT + '/pad-chamuyo-escribe.png' }); await tv.screenshot({ path: OUT + '/chamuyo-escribe.png' }); } await pads[i].click('.go'); }
+        await pads[0].waitForSelector('.opts.c1', { timeout: 15000 }); assert.strictEqual(await tv.evaluate(() => K.debug.game().O.length), 4); await tv.screenshot({ path: OUT + '/chamuyo-vota.png' });
+        assert.strictEqual((await pads[1].$$('.opts button')).length, 3); const real = await tv.evaluate(() => K.debug.game().q[1]);
+        await pads[0].click('.opts button:has-text("Baile viejo")'); await pads[1].click('.opts button:text-is("' + real + '")'); await pads[2].click('.opts button:text-is("' + real + '")');
+        await tv.waitForFunction(() => K.debug.game().k >= 0, null, { timeout: 15000 }); await sleep(200); await tv.screenshot({ path: OUT + '/chamuyo-revela.png' }); await tv.waitForFunction(() => K.debug.players()[1].g.pts >= 5 && K.debug.players()[2].g.pts >= 5, null, { timeout: 15000 });
       }
       else if (id === 'luzroja') { const x0 = await tv.evaluate(() => K.debug.players()[1].g.X); for (let i = 0; i < 6; i++) { const s = i % 2 ? '#bb' : '#ba'; await ev(pads[1], s, 'pointerdown'); await sleep(40); await ev(pads[1], s, 'pointerup'); await sleep(60); } assert(await tv.evaluate(() => K.debug.players()[1].g.X) > x0 + 10, 'A/B hace correr'); }
       else { await ev(pads[1], '#zone', 'pointerdown'); await ev(pads[1], '#zone', 'pointermove', 60, 0); await sleep(150); const x = await tv.evaluate(() => K.debug.players()[1].in.x); assert(x > 0.8, id + ' palanca ' + x); if (id === 'bomba') { await ev(pads[1], '#ba', 'pointerdown'); await sleep(120); assert(await tv.evaluate(() => K.debug.players()[1].g.vy !== 0), 'salto'); await ev(pads[1], '#ba', 'pointerup'); } }
-      if (!/luzroja|botin/.test(id)) assert.strictEqual(await pads[1].evaluate(() => { const b = document.querySelector('#ba'); return b ? b.textContent : ''; }), await tv.evaluate(() => { const i = K.debug.game().info; return id_dead(i); function id_dead(i) { return K.debug.players()[1].g.alive ? (i.a || '').toUpperCase() : ''; } }), 'etiqueta de ' + id);
+      if (!/luzroja|botin|tablero|letras|tutti|chamuyo/.test(id)) assert.strictEqual(await pads[1].evaluate(() => { const b = document.querySelector('#ba'); return b ? b.textContent : ''; }), await tv.evaluate(() => { const i = K.debug.game().info; return id_dead(i); function id_dead(i) { return K.debug.players()[1].g.alive ? (i.a || '').toUpperCase() : ''; } }), 'etiqueta de ' + id);
       await pads[1].screenshot({ path: OUT + '/pad-' + id + '.png' }); await tv.screenshot({ path: OUT + '/play-' + id + '.png' });
       if (['plataforma', 'cosecha', 'memoria', 'bomba', 'paredones', 'crecida', 'aros', 'cuerda', 'pelotas'].indexOf(id) >= 0) await ev(pads[1], '#zone', 'pointerup');
       await sleep(id === 'cosecha' || id === 'memoria' ? 2600 : 600); await tv.screenshot({ path: OUT + '/play2-' + id + '.png' });
@@ -70,11 +99,11 @@ const MOCK = () => {
         await pads[2].reload(); if (ROOM) await pads[2].click('#c'); await pads[2].click('form .go'); await sleep(500);
         assert.strictEqual(await tv.evaluate(() => K.debug.players().filter(p => !p.bot && p.online).length), 3, 'vuelve al mismo lugar');
       }
-      await tv.evaluate(() => { const g = K.debug.game(); g.end(); }); await tv.waitForFunction(() => K.debug.phase() === 'results', null, { timeout: 8000 }); await sleep(200);
+      maxs = Math.max(maxs, await tv.evaluate(() => K.debug.size())); assert(maxs < 4000, 'el estado entra en la sala'); await tv.evaluate(() => { const g = K.debug.game(); g.end(); }); await tv.waitForFunction(() => K.debug.phase() === 'results', null, { timeout: 8000 }); await sleep(200);
       if (id === only[0]) await tv.screenshot({ path: OUT + '/results.png' });
       await tv.evaluate(() => K.debug.results(8)); await tv.waitForFunction(() => K.debug.phase() === 'podium', null, { timeout: 15000 }); await sleep(500); if (id === only[0]) await tv.screenshot({ path: OUT + '/podium.png' });
       await pads[0].click('[data-v="volver"]'); await sleep(400);
     }
-    assert.deepStrictEqual(errs, []); console.log('OK', ROOM ? 'room' : 'ws', only.join());
+    assert.deepStrictEqual(errs, []); console.log('OK', 'tamaño máx', maxs, ROOM ? 'room' : 'ws', only.join());
   } finally { await b.close(); srv.kill(); }
 })().catch(e => { console.error(e); process.exit(1); });

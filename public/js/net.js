@@ -38,9 +38,11 @@ function wsNet(o) {
   };
   open();
   return {
+    max: 0,
     publish(state) {
       const j = JSON.stringify(state);
       if (j === last) return;
+      this.max = Math.max(this.max, j.length); // las pruebas controlan que entre en los 4 KiB de la sala de Claude
       last = j; dirty = true;
       if (!timer) flush();
     }

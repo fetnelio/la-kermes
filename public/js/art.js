@@ -154,7 +154,7 @@ K.chars = [
     gun: () => { noise(0.35, 0.6, 1200); tone(180, 40, 0.2, 'square', 0.15); }, crowd: () => noise(2.4, 0.22, 900, true),
     shot: () => { noise(0.12, 0.35, 1800); tone(320, 60, 0.1, 'square', 0.1); },
     step: () => tone(150, 90, 0.04, 'square', 0.05), tick: () => tone(1200, 1200, 0.03, 'square', 0.05), jump: () => tone(300, 760, 0.15, 'square', 0.07),
-    land: () => { noise(0.2, 0.3, 500); tone(120, 50, 0.15, 'triangle', 0.15); }, ghost: () => { tone(500, 900, 0.18, 'triangle', 0.1); tone(900, 420, 0.3, 'triangle', 0.1, 0.18); },
+    land: () => { noise(0.2, 0.3, 500); tone(120, 50, 0.15, 'triangle', 0.15); },
     fanfare: () => [[392, 0, 0.13], [392, 0.15, 0.08], [523, 0.25, 0.3], [440, 0.58, 0.14], [523, 0.74, 0.14], [698, 0.9, 0.24], [659, 1.16, 0.14], [784, 1.32, 0.6]].forEach(n => { tone(n[0], n[0], n[2] + 0.05, 'square', 0.08, n[1]); tone(n[0] / 2, n[0] / 2, n[2] + 0.05, 'triangle', 0.1, n[1]); })
   });
   // Música: secuenciador de 16 pasos con melodías propias. Números = semitonos desde La2; '.' = silencio

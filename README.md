@@ -25,10 +25,13 @@ Si los celulares no conectan: el firewall de la compu tiene que permitir el puer
 
 ## Modos
 
-- **La Corona**: rondas de supervivencia; en cada una queda afuera el último puesto (si varios empatan últimos, salen juntos) hasta que queda uno. Los eliminados siguen jugando como fantasmas: cada 4 s pueden hacer una travesura (`haunt()` en cada juego).
+- **La Corona**: cinco juegos de supervivencia y juegan siempre todos. Cada puesto suma puntos (5, 3, 2, 1), la última ronda vale doble y quien va ganando lleva la corona puesta. Si hay empate arriba, se desempata.
+- **Palabras**: El Tablero (preguntas por tema y valor, contesta el primero que toca), Letra por Letra, Tutti Frutti y El Chamuyo (inventar definiciones). Las reglas están en `public/js/palabras.js` y las preguntas y palabras en `public/js/palabras-datos.js`: para sumar contenido alcanza con agregar renglones.
 - **Olimpíadas**: 5 pruebas al azar entre 8: 100 metros, vallas, largo, jabalina, natación, disco, tiro al plato y arco (`public/js/olimpo.js` y `olimpo2.js`). Los récords quedan guardados en el navegador de la tele.
 - **El Circo**: aros de fuego, cuerda floja, pelotas y trapecio (`public/js/circo.js`).
 - **3 al azar** o cualquier juego suelto.
+
+En los juegos de supervivencia cada persona tiene 3 vidas (2 en la bomba). El que cae vuelve a los 1,6 s, parpadeando y sin poder perder otra vida por 2 s. Sin vidas, espera hasta el juego siguiente. Un juego nuevo de este tipo define `respawn(p)`.
 
 ## Diferencias con la especificación
 
@@ -37,6 +40,7 @@ Si los celulares no conectan: el firewall de la compu tiene que permitir el puer
 | Intro | 3 s | 8 s, salteable | En una tele no se llega a leer |
 | Plataforma | Las baldosas no vuelven | Reaparecen a los 3 s durante los primeros 17 s | Sin eso duraba ~5 s |
 | Luz Roja | Penaliza en rojo | 150 ms de tolerancia | Demora entre el celu y la tele |
+| Caídas | Quedás eliminado | 3 vidas | Que nadie se quede mirando |
 | Cosecha | Zonas sin ubicar | A igual distancia del centro | Equidad |
 | El Botín | No estaba | Sexto juego | Usa la pantalla privada del celu |
 

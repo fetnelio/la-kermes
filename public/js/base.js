@@ -12,16 +12,15 @@
 //
 // p.in = { x, y, a, b, ta, tb }  ejes [-1,1]; a/b botón sostenido; ta/tb toques nuevos en este tick
 K.games = {}; K.order = [];
-K.cats = () => [['Supervivencia', 'surv'], ['Olimpíadas', 'oly'], ['El Circo', 'circ'], ['Fiesta', '']].map(c => [c[0], K.order.filter(i => { const f = K.games[i].info; return c[1] ? f[c[1]] : !f.surv && !f.oly && !f.circ; })]);
+K.cats = () => [['Supervivencia', 'surv'], ['Palabras', 'pal'], ['Olimpíadas', 'oly'], ['El Circo', 'circ'], ['Fiesta', '']].map(c => [c[0], K.order.filter(i => { const f = K.games[i].info; return c[1] ? f[c[1]] : !f.surv && !f.pal && !f.oly && !f.circ; })]);
 K.register = cls => { K.games[cls.info.id] = cls; K.order.push(cls.info.id); };
-K.neutral = () => ({ x: 0, y: 0, a: false, b: false, ta: 0, tb: 0, pick: null });
+K.neutral = () => ({ x: 0, y: 0, a: false, b: false, ta: 0, tb: 0, pick: null, txt: null });
 
 K.BaseMinigame = class {
-  constructor(players, ghosts) {
-    this.ps = players; this.ghosts = ghosts || []; this.info = this.constructor.info; this.state = 'INTRO_RULES';
+  constructor(players) {
+    this.ps = players; this.info = this.constructor.info; this.state = 'INTRO_RULES';
     this.el = 0; this.time = this.info.time || 0; this.tick = 0; this.done = false; this.pops = []; this.beeped = 4; this.anim = 0;
-    players.forEach((p, i) => { p.in = K.neutral(); p.ready = !!p.bot; p.g = { i, alive: true, outAt: 0 }; });
-    this.ghosts.forEach(p => { p.in = K.neutral(); p.g = { alive: false, hcd: 3 }; });
+    players.forEach((p, i) => { p.in = K.neutral(); p.ready = !!p.bot; p.g = { i, alive: true, outAt: 0, lives: this.info.surv ? this.info.lives || 3 : 1, back: 0, safe: 0 }; });
     this.setup();
   }
   // --- máquina de estados ---
@@ -38,21 +37,22 @@ K.BaseMinigame = class {
       if (this.el >= 3) { this.to('ACTIVE_GAMEPLAY'); K.sfx('go'); this.begin(); }
     } else if (this.state === 'ACTIVE_GAMEPLAY') {
       if (this.time) this.time = Math.max(0, this.time - dt);
-      this.ps.forEach(p => { if (p.bot && p.g.alive) this.bot(p, dt); });
-      if (this.haunt) this.haunts(dt);
+      if (this.info.surv) this.revive(dt);
+      this.ps.forEach(p => { if ((p.bot || (p.kbd && this.info.pal)) && p.g.alive) this.bot(p, dt); }); // el teclado de la tele no escribe: en Palabras juega solo
       this.update(dt);
       this.pops.forEach(q => { q.t += dt; }); this.pops = this.pops.filter(q => q.t < 1.3);
     } else if (this.el > 1.5) this.done = true;
-    this.ps.concat(this.ghosts).forEach(p => { p.in.ta = p.in.tb = 0; }); // los toques durante la cuenta se descartan
+    this.ps.forEach(p => { p.in.ta = p.in.tb = 0; }); // los toques durante la cuenta se descartan
   }
-  // Los eliminados no se quedan mirando: cada 4 s pueden complicarle la vida al resto.
-  // Un juego lo habilita definiendo haunt(p); devuelve el nombre de la travesura.
-  haunts(dt) {
-    this.ps.filter(p => !p.g.alive).concat(this.ghosts).forEach(p => {
-      const m = p.g; m.hcd = Math.max(0, (m.hcd === undefined ? 2 : m.hcd) - dt);
-      if (!m.hcd && (p.bot ? Math.random() < dt * 0.25 : p.in.ta || p.in.tb)) { m.hcd = 4; const s = this.haunt(p); this.pop(800, 200, '¡' + p.name + ': ' + s + '!', K.C.blanco); K.sfx('ghost'); }
+  // Supervivencia con vidas: el que cae vuelve a los BACK segundos y parpadea sin poder perder otra vida.
+  // Cada juego define respawn(p) para decir dónde reaparece.
+  revive(dt) {
+    this.ps.forEach(p => {
+      const m = p.g; m.safe = Math.max(0, m.safe - dt); if (m.alive || !m.lives) return;
+      m.back -= dt; if (m.back <= 0) { Object.assign(m, { alive: true, safe: 2, fall: 0, stun: 0, dash: 0, vx: 0, vy: 0 }); this.respawn(p); K.sfx('join'); }
     });
   }
+  over() { return this.ps.filter(p => p.g.lives > 0).length <= 1; }
   end() { if (this.state === 'ACTIVE_GAMEPLAY') { this.to('FINISHED'); K.sfx('end'); } }
   results() {
     const s = this.ps.slice().sort((a, b) => this.rankKey(b) - this.rankKey(a));
@@ -60,7 +60,11 @@ K.BaseMinigame = class {
   }
   // --- ayudas ---
   alive() { return this.ps.filter(p => p.g.alive); }
-  kill(p) { if (p.g.alive) { p.g.alive = false; p.g.outAt = this.tick; p.fx('fall'); } }
+  kill(p) { // devuelve true si de verdad perdió la vida
+    const m = p.g; if (!m.alive || m.safe) return false;
+    m.alive = false; m.lives--; m.outAt = this.tick; m.back = 1.6; p.fx('fall');
+    this.pop(800, 200 + this.pops.filter(q => q.t < 0.9).length * 44, m.lives ? p.name + ' pierde una vida' : '¡' + p.name + ' sin vidas!', K.C.blanco); return true;
+  }
   pop(x, y, s, c) { this.pops.push({ x, y, s, c, t: 0 }); }
   near(p, list) { let b = null, d = 1e9; list.forEach(q => { if (q !== p) { const e = Math.hypot(q.g.x - p.g.x, q.g.y - p.g.y); if (e < d) { d = e; b = q; } } }); return { p: b, d }; }
   steer(p, tx, ty) { const dx = tx - p.g.x, dy = ty - p.g.y, l = Math.hypot(dx, dy); p.in.x = l > 8 ? dx / l : 0; p.in.y = l > 8 ? dy / l : 0; return l; }
@@ -83,35 +87,37 @@ K.BaseMinigame = class {
     }
   }
   guy(g, p, x, y, h, t, o) {
-    const m = p.g; o = o || {};
+    const m = p.g; o = o || {}; if (m.safe && Math.sin(t * 40) > 0.2) return;
     K.guy(g, x, y, h, p.char, Object.assign({ t, run: Math.min(1, Math.hypot(m.vx || 0, m.vy || 0) / 200), face: m.dx < 0 ? -1 : 1, mood: m.stun ? 'ko' : '' }, o));
+    if (p.crown && !m.fall) K.crown(g, x, y - h * 1.02, h * 0.42); // va ganando
     if (!o.noName) K.text(g, p.name, x, y + 20, 16, K.C.blanco, { stroke: K.C.noche });
   }
   // --- por defecto ---
   setup() {} begin() {} bot() {}
-  rankKey(p) { return p.g.alive ? Infinity : p.g.outAt; }
-  hudScore(p) { return p.g.alive ? 'en pie' : 'afuera'; }
-  note(p) { return p.g.alive ? 'quedó en pie' : 'cayó'; }
+  respawn() {}
+  rankKey(p) { return p.g.lives * 1e7 + p.g.outAt; } // más vidas; a igualdad, quien perdió la última más tarde
+  hudScore(p) { return p.g.lives + (p.g.lives === 1 ? ' vida' : ' vidas'); }
+  note(p) { return p.g.lives ? 'le ' + (p.g.lives === 1 ? 'quedó 1 vida' : 'quedaron ' + p.g.lives + ' vidas') : 'sin vidas'; }
   view(p) {
-    if (!p.g.alive) return this.haunt ? { k: 'ctl', s: 0, a: '', b: '¡Molestar!', dead: 1, m: p.g.hcd ? 'Cargando travesura…' : '¡Dale!' } : { k: 'look', m: 'Quedaste afuera. ¡Alentá!' };
-    return { k: 'ctl', s: this.info.stick ? 1 : 0, a: this.info.a || '', b: this.info.b || '', row: this.info.row, m: '' };
+    if (this.info.surv && !p.g.lives) return { k: 'look', m: 'Te quedaste sin vidas. En el próximo juego volvés a entrar.' };
+    return { k: 'ctl', s: this.info.stick ? 1 : 0, a: this.info.a || '', b: this.info.b || '', row: this.info.row, m: p.g.alive ? '' : '¡Ya volvés!' };
   }
   // --- dibujo común ---
   draw(g) {
     this.render(g, this.anim);
-    if (this.info.surv && this.state === 'ACTIVE_GAMEPLAY' && this.alive().length === 2 && this.ps.length > 2) K.panel(g, 620, 112, 360, 52, K.C.rojo, K.C.blanco, '¡Quedan dos!', 24);
+    if (this.info.surv && this.state === 'ACTIVE_GAMEPLAY' && this.ps.filter(p => p.g.lives).length === 2 && this.ps.length > 2) K.panel(g, 620, 112, 360, 52, K.C.rojo, K.C.blanco, '¡Quedan dos!', 24);
     this.pops.forEach(q => { g.globalAlpha = Math.max(0, 1 - q.t / 1.3); K.text(g, q.s, q.x, q.y - q.t * 60, q.s.length > 24 ? 24 : 32, q.c, { stroke: K.C.noche }); g.globalAlpha = 1; });
     const n = this.ps.length;
     this.ps.forEach((p, i) => {
-      const x = i < 2 ? 24 + i * 292 : 1576 - (n - i) * 292 + 12, on = p.g.alive, k = K.chars[p.char];
+      const x = i < 2 ? 24 + i * 292 : 1576 - (n - i) * 292 + 12, on = p.g.lives > 0, k = K.chars[p.char];
       K.panel(g, x, 20, 272, 72, on ? K.C.noche : K.C.gris, on ? k.c : K.C.noche);
       g.fillStyle = K.C.plata; g.fillRect(x + 8, 28, 56, 56); K.guy(g, x + 36, 80, 44, p.char, { shadow: false, mood: on ? '' : 'ko' });
-      K.text(g, p.name, x + 76, 44, p.name.length > 7 ? 16 : 24, on ? K.C.blanco : K.C.noche, { align: 'left' }); K.text(g, String(this.hudScore(p)), x + 76, 73, 16, on ? K.C.amarillo : K.C.noche, { align: 'left' });
+      K.text(g, p.name, x + 76, 44, p.name.length > 7 ? 16 : 24, on ? K.C.blanco : K.C.noche, { align: 'left' }); if (this.info.surv) for (let h = 0; h < (this.info.lives || 3); h++) K.heart(g, x + 76 + h * 36, 60, h < p.g.lives); else K.text(g, String(this.hudScore(p)), x + 76, 73, 16, on ? K.C.amarillo : K.C.noche, { align: 'left' });
     });
     if (this.time && this.info.time) K.panel(g, 728, 16, 144, 80, this.time < 10 ? K.C.rojo : K.C.noche, K.C.blanco, String(Math.ceil(this.time)), 48);
     let big = '';
     if (this.state === 'COUNTDOWN') big = String(Math.max(1, 3 - Math.floor(this.el)));
-    if (this.state === 'ACTIVE_GAMEPLAY' && this.el < 0.8) big = '¡YA!';
+    if (this.state === 'ACTIVE_GAMEPLAY' && this.el < 0.8 && !this.info.pal) big = '¡YA!';
     if (this.state === 'FINISHED') big = '¡Terminó!';
     if (big) K.text(g, big, 800, 460, this.state === 'FINISHED' ? 128 : 192, K.C.amarillo, { stroke: K.C.noche });
   }
