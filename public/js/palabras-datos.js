@@ -88,6 +88,27 @@ K.datos = {
     S: [['Sofía', 'Santiago', 'Silvia'], ['Sapo', 'Serpiente', 'Suricata'], ['Sopa', 'Sandía', 'Salame'], ['Salta', 'Suecia', 'Suiza']],
     T: [['Tomás', 'Teresa', 'Tamara'], ['Tigre', 'Tortuga', 'Tiburón'], ['Tarta', 'Tomate', 'Tallarines'], ['Tucumán', 'Tandil', 'Tokio']]
   },
+  // Tutti Frutti Bizarro: categoría -> respuestas de los bots, en cualquier orden (usan las que empiezan con la letra).
+  // Las de `fijas` salen en todas las partidas. Sin respuestas, los bots la dejan vacía.
+  fijas: ['Famoso que murió en 2026', 'Forma de ocultar un muerto'],
+  bizarro: {
+    'Famoso que murió en 2026': [], // a propósito: que los bots no maten a nadie
+    'Forma de ocultar un muerto': ['Alfombra enrollada', 'Bajo la pileta', 'Con anteojos y sombrero', 'En el freezer', 'Guardado en el placard', 'Lo siento en el cine', 'Maniquí de vidriera', 'Para siempre en Ezeiza', 'Sillón muy relleno', 'Taparlo con ropa sucia'],
+    'Excusa para faltar a un velorio': ['Alergia a las flores', 'Bañé al gato', 'Creí que era mañana', 'Estoy muerto también', 'Ganó Racing', 'Llueve', 'Me cae mal el finado', 'Partido de truco', 'Se me quemó el arroz', 'Tengo pilates'],
+    'Últimas palabras': ['Aguantame el mate', 'Bah, no es venenosa', 'Cortá el cable rojo', 'Es mansito', 'Ganamos por goleada', 'La luz ya la corté', 'Mirá, sin manos', 'Pisá tranquilo', 'Seguro que aguanta', 'Tocalo, no pasa nada'],
+    'Arma homicida ridícula': ['Alfajor vencido', 'Banana congelada', 'Chancleta', 'Empanada hirviendo', 'Gato enojado', 'Lechuga', 'Matambre', 'Pan del martes', 'Sifón', 'Termo de acero'],
+    'Cosa para no llevar a un velorio': ['Acordeón', 'Bengalas', 'Cotillón', 'Espuma de carnaval', 'Globos', 'Loro que habla', 'Megáfono', 'Piñata', 'Silbato', 'Trampolín'],
+    'Nombre para una funeraria': ['Adiós Amigos', 'Buen Viaje', 'Cajón Feliz', 'El Último Turno', 'Game Over', 'La Quedó', 'Más Allá SRL', 'Punto Final', 'Sin Apuro', 'Tierra Firme'],
+    'Motivo de divorcio': ['Aplaude al aterrizar', 'Baila en el súper', 'Cebó mate frío', 'Espoileó la serie', 'Guarda tapitas', 'Lava mal el teflón', 'Mastica fuerte', 'Pizza con ananá', 'Silba tangos', 'Tardó tres horas'],
+    'Regalo para tu ex': ['Abrojos', 'Balanza', 'Cactus', 'Erizo', 'Gallo madrugador', 'Lija', 'Medias usadas', 'Purpurina', 'Sapo', 'Trompeta'],
+    'Enfermedad inventada': ['Alfajoritis', 'Bostezofobia', 'Celularitis aguda', 'Empanadosis', 'Gripe del lunes', 'Lagañosis', 'Matecocidosis', 'Pereza crónica', 'Siestitis', 'Tarjetitis'],
+    'Cosa para gritar en un ascensor': ['Agárrense', 'Bingo', 'Choripán', 'Esto se cae', 'Gol', 'La cuenta, por favor', 'Mamá', 'Paren que me bajo', 'Sorpresa', 'Todos al piso'],
+    'Lugar horrible para despertarse': ['Ataúd', 'Baúl de un auto', 'Casamiento ajeno', 'Escenario', 'Góndola del súper', 'Lavarropas', 'Morgue', 'Pozo ciego', 'Submarino', 'Techo del vecino'],
+    'Nombre para una secta': ['Amigos del Termo', 'Bidet Eterno', 'Chanchos de Luz', 'Eternos Dormidos', 'Gatos del Alba', 'Los del Fondo', 'Monjes del Asado', 'Papada Sagrada', 'Siesta Divina', 'Tribu del Tupper'],
+    'Confesión en el lecho de muerte': ['Abrí tus cartas', 'Borré las fotos', 'Compré las empanadas', 'Escupí la sopa', 'Gasté la herencia', 'La torta era comprada', 'Maté tu planta', 'Perdí al perro', 'Soy tu primo', 'Tengo otra familia'],
+    'Motivo para que te echen': ['Adopté una llama', 'Besé al jefe', 'Cociné pescado', 'Escondí el mouse', 'Grité truco', 'Llevé el asado', 'Mandé el audio', 'Puse música', 'Siesta en la reunión', 'Teñí al gerente'],
+    'Mascota pésima': ['Avispa', 'Boa', 'Cocodrilo', 'Escorpión', 'Ganso', 'Lombriz', 'Mamut', 'Piraña', 'Sanguijuela', 'Tiburón']
+  },
   // El Chamuyo: [palabra rara, definición verdadera, tres chamuyos para los bots]
   chamuyo: [
     ['Burdégano', 'Hijo de un caballo y una burra', 'Sombrero de paja que usan los segadores', 'Guiso espeso hecho con pan viejo', 'Persona que ronca muy fuerte'],

@@ -26,7 +26,7 @@ Si los celulares no conectan: el firewall de la compu tiene que permitir el puer
 ## Modos
 
 - **La Corona**: cinco juegos de supervivencia y juegan siempre todos. Cada puesto suma puntos (5, 3, 2, 1), la última ronda vale doble y quien va ganando lleva la corona puesta. Si hay empate arriba, se desempata.
-- **Palabras**: El Tablero (preguntas por tema y valor, contesta el primero que toca), Letra por Letra, Tutti Frutti y El Chamuyo (inventar definiciones). Las reglas están en `public/js/palabras.js` y las preguntas y palabras en `public/js/palabras-datos.js`: para sumar contenido alcanza con agregar renglones.
+- **Palabras**: El Tablero (preguntas por tema y valor, contesta el primero que toca), Letra por Letra, Tutti Frutti, su versión Bizarra (categorías de humor negro) y El Chamuyo (inventar definiciones). Las reglas están en `public/js/palabras.js` y las preguntas y palabras en `public/js/palabras-datos.js`: para sumar contenido alcanza con agregar renglones.
 - **Olimpíadas**: 5 pruebas al azar entre 8: 100 metros, vallas, largo, jabalina, natación, disco, tiro al plato y arco (`public/js/olimpo.js` y `olimpo2.js`). Los récords quedan guardados en el navegador de la tele.
 - **El Circo**: aros de fuego, cuerda floja, pelotas y trapecio (`public/js/circo.js`).
 - **3 al azar** o cualquier juego suelto.

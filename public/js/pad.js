@@ -67,7 +67,7 @@ K.startPad = code => {
       }
       else if (v.k === 'form') { // varios renglones: viajan mientras se escriben
         const old = me.txt && me.txt.r === v.r && Array.isArray(me.txt.s) ? me.txt.s : [];
-        html = '<form class="mid top form"><h2>Con <b>' + E(v.t) + '</b></h2><p id="msg"></p>' + v.f.map((f, i) => '<label>' + E(f) + '<input maxlength="' + v.n + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + E(old[i] || '') + '"></label>').join('') + '<button class="go" disabled>' + E(v.b) + '</button></form>';
+        html = '<form class="mid top form' + (v.n > 14 ? ' largo' : '') + '"><h2>Con <b>' + E(v.t) + '</b></h2><p id="msg"></p>' + v.f.map((f, i) => '<label>' + E(f) + '<input maxlength="' + v.n + '" autocomplete="off" autocorrect="off" spellcheck="false" value="' + E(old[i] || '') + '"></label>').join('') + '<button class="go" disabled>' + E(v.b) + '</button></form>';
         wire = () => {
           const I = [].slice.call(app.querySelectorAll('input')), b = app.querySelector('.go'), l = v.t.toLowerCase();
           const up = d => { const s = I.map(x => x.value.trim()), ok = s.map(x => { const q = K.norm(x); return q.length > 1 && q[0] === l; }); I.forEach((x, i) => x.classList.toggle('no', !!s[i] && K.norm(s[i])[0] !== l)); b.disabled = ok.indexOf(false) >= 0; me.txt = { r: v.r, s, d: d && !b.disabled ? 1 : 0 }; send(); };

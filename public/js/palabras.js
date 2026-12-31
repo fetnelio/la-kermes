@@ -116,11 +116,14 @@
   });
 
   // ---------- Tutti Frutti ----------
-  K.register(class extends Word {
+  // Lo que cambia entre versiones: T (tiempos y largo máximo), cats() y bank(). F son las categorías de la ronda.
+  const Tutti = class extends Word {
     static get info() { return { id: 'tutti', pal: 1, music: '', title: 'Tutti Frutti', rule: 'Sale una letra: completá los cuatro casilleros. Única vale 10; repetida, 5.', how: 'Escribí en tu celu. Con todo lleno, ¡BASTA! corta el tiempo. Después voten las que no valen.' }; }
-    setup() { super.setup(); this.F = ['Nombre', 'Animal', 'Comida', 'Lugar']; this.L = K.shuffle(Object.keys(K.datos.tutti)).slice(0, 3); this.n = -1; }
+    setup() { super.setup(); this.T = { write: 50, grace: 3, vote: 16, max: 14, slow: 1 }; this.L = K.shuffle(Object.keys(K.datos.tutti)).slice(0, 3); this.n = -1; }
+    cats() { return ['Nombre', 'Animal', 'Comida', 'Lugar']; }
+    bank() { return K.datos.tutti[this.l]; }
     begin() { this.next(); }
-    next() { this.n++; this.l = this.L[this.n]; this.stop = null; this.go('escribe'); K.sfx('turn'); this.ps.forEach(p => { p.g.a = ['', '', '', '']; p.g.at = K.rnd(18, 42); p.g.bad = [0, 0, 0, 0]; p.g.sc = [0, 0, 0, 0]; if (!this.human(p)) p.g.bank = K.datos.tutti[this.l].map(c => (Math.random() < 0.88 ? c[Math.floor(Math.random() * 3)] : '')); }); }
+    next() { this.n++; this.l = this.L[this.n]; this.F = this.cats(); this.stop = null; this.go('escribe'); K.sfx('turn'); this.ps.forEach(p => { p.g.a = ['', '', '', '']; p.g.at = K.rnd(18, 42) * this.T.slow; p.g.bad = [0, 0, 0, 0]; p.g.sc = [0, 0, 0, 0]; if (!this.human(p)) p.g.bank = this.bank().map(c => (c.length && Math.random() < 0.88 ? c[Math.floor(Math.random() * c.length)] : '')); }); }
     valid(s) { const q = K.norm(s); return q.length > 1 && q[0] === this.l.toLowerCase(); }
     full(p) { return p.g.a.every(s => this.valid(s)); }
     voters(p) { return this.ps.filter(q => q !== p && this.human(q) && q.online); }
@@ -136,14 +139,14 @@
       if (this.st === 'escribe') {
         this.ps.forEach(p => {
           const m = p.g, q = this.txt(p);
-          if (this.human(p)) { if (q && Array.isArray(q.s)) { m.a = [0, 1, 2, 3].map(i => String(q.s[i] || '').trim().slice(0, 14)); if (q.d && !this.stop && this.full(p)) this.basta(p); } }
+          if (this.human(p)) { if (q && Array.isArray(q.s)) { m.a = [0, 1, 2, 3].map(i => String(q.s[i] || '').trim().slice(0, this.T.max)); if (q.d && !this.stop && this.full(p)) this.basta(p); } }
           else { const k = Math.floor(this.w / m.at * 4); m.a = m.bank.map((s, i) => (i < k ? s : '')); if (k >= 4 && !this.stop && this.full(p)) this.basta(p); }
         });
-        if (this.stop) { this.grace -= dt; if (this.grace <= 0) this.vote(); } else if (this.w > 50) this.vote();
-      } else if (this.st === 'vota') { this.count(); if (this.w > (this.ps.filter(p => this.human(p) && p.online).length > 1 ? 16 : 5)) this.score(); }
-      else if (this.st === 'fin' && this.w > 5) { if (this.n < 2) this.next(); else this.end(); }
+        if (this.stop) { this.grace -= dt; if (this.grace <= 0) this.vote(); } else if (this.w > this.T.write) this.vote();
+      } else if (this.st === 'vota') { this.count(); if (this.w > (this.ps.filter(p => this.human(p) && p.online).length > 1 ? this.T.vote : 5)) this.score(); }
+      else if (this.st === 'fin' && this.w > (this.T.max > 14 ? 8 : 5)) { if (this.n < 2) this.next(); else this.end(); }
     }
-    basta(p) { this.stop = p; this.grace = 3; K.sfx('gun'); this.ps.forEach(q => q.fx('tip')); }
+    basta(p) { this.stop = p; this.grace = this.T.grace; K.sfx('gun'); this.ps.forEach(q => q.fx('tip')); }
     vote() { this.go('vota'); K.sfx('end'); }
     score() {
       this.count(); this.ps.forEach(p => { p.g.sc = p.g.a.map((s, i) => (this.dead(p, i) ? 0 : this.ps.some(q => q !== p && !this.dead(q, i) && K.norm(q.g.a[i]) === K.norm(s)) ? 5 : 10)); });
@@ -153,22 +156,29 @@
       this.bg(g); if (!this.l) return this.cast(g, t, 850);
       if (this.st === 'escribe') {
         K.panel(g, 640, 130, 320, 320, K.C.rojo, K.C.blanco, this.l, 232); K.text(g, 'Ronda ' + (this.n + 1) + ' de 3', 800, 490, 24, K.C.blanco, { stroke: K.C.noche });
-        this.F.forEach((f, i) => K.panel(g, i % 2 ? 1000 : 180, 160 + Math.floor(i / 2) * 150, 420, 110, K.C.tinta, K.C.blanco, f, 40));
-        if (this.stop) K.panel(g, 250, 530, 1100, 84, K.C.amarillo, K.C.noche, '¡Basta! Cortó ' + this.stop.name, 48, K.C.noche); else this.bar(g, 540, 1 - this.w / 50);
+        this.F.forEach((f, i) => K.panel(g, i % 2 ? 1000 : 180, 160 + Math.floor(i / 2) * 150, 420, 124, K.C.tinta, K.C.blanco)); this.F.forEach((f, i) => wrap(g, f, i % 2 ? 1210 : 390, 224 + Math.floor(i / 2) * 150, f.length > 10 ? 24 : 40, K.C.blanco, 400));
+        if (this.stop) K.panel(g, 250, 530, 1100, 84, K.C.amarillo, K.C.noche, '¡Basta! Cortó ' + this.stop.name, 48, K.C.noche); else this.bar(g, 540, 1 - this.w / this.T.write);
         this.cast(g, t, 850, p => this.full(p), p => p.g.a.filter(s => s).length + ' de 4'); return;
       }
-      K.panel(g, 60, 116, 1480, 700, K.C.noche); K.text(g, 'Con ' + this.l, 170, 160, 32, K.C.rojo); this.F.forEach((f, i) => K.text(g, f, 440 + i * 300, 160, 32, K.C.amarillo));
+      K.panel(g, 60, 116, 1480, 700, K.C.noche); K.text(g, 'Con ' + this.l, 170, 160, 32, K.C.rojo); this.F.forEach((f, i) => wrap(g, f, 440 + i * 300, 156, f.length > 9 ? 16 : 32, K.C.amarillo, 290));
       this.ps.forEach((p, r) => {
         const y = 250 + r * 126; g.fillStyle = K.C.violeta; g.fillRect(76, y - 58, 1448, 4); g.fillStyle = K.C.plata; g.fillRect(84, y - 44, 60, 80); K.guy(g, 114, y + 30, 50, p.char, { shadow: false }); K.text(g, p.name, 156, y, p.name.length > 6 ? 16 : 24, K.chars[p.char].c === K.C.marino ? K.C.cielo : K.chars[p.char].c, { align: 'left' });
-        p.g.a.forEach((s, i) => { const x = 440 + i * 300, no = this.dead(p, i); K.text(g, s || '-', x, y - 8, s.length > 11 ? 16 : 24, no ? K.C.gris : K.C.blanco); if (s && no) { g.fillStyle = K.C.rojo; g.fillRect(x - s.length * 12, y - 10, s.length * 24, 6); } if (this.st === 'fin') K.text(g, '+' + p.g.sc[i], x, y + 28, 24, p.g.sc[i] === 10 ? K.C.lima : p.g.sc[i] ? K.C.amarillo : K.C.gris); else if (p.g.bad[i]) K.text(g, p.g.bad[i] + ' en contra', x, y + 28, 16, K.C.rosa); });
+        p.g.a.forEach((s, i) => { const x = 440 + i * 300, no = this.dead(p, i); const px = s.length > 11 ? 16 : 24; wrap(g, s || '-', x, y - 12, px, no ? K.C.gris : K.C.blanco, 290); if (s && no) { g.fillStyle = K.C.rojo; const w = Math.min(290, s.length * px); g.fillRect(x - w / 2, y - 14, w, 6); } if (this.st === 'fin') K.text(g, '+' + p.g.sc[i], x, y + 32, 24, p.g.sc[i] === 10 ? K.C.lima : p.g.sc[i] ? K.C.amarillo : K.C.gris); else if (p.g.bad[i]) K.text(g, p.g.bad[i] + ' en contra', x, y + 32, 16, K.C.rosa); });
       });
       if (this.st === 'vota') K.text(g, '¿Alguna no vale? Marcala en tu celu', 800, 782, 32, K.C.cielo);
     }
     view(p) {
-      if (this.st === 'escribe') return { k: 'form', r: this.r, t: this.l, f: this.F, n: 14, b: '¡Basta!', m: this.stop ? '¡Cortó ' + this.stop.name + '!' : '' };
+      if (this.st === 'escribe') return { k: 'form', r: this.r, t: this.l, f: this.F, n: this.T.max, b: '¡Basta!', m: this.stop ? '¡Cortó ' + this.stop.name + '!' : '' };
       if (this.st === 'vota') { const L = this.others(p); return L.length ? { k: 'vote', r: this.r, t: '¿Alguna no vale con ' + this.l + '?', o: L.map(e => e[0].g.a[e[1]]), m: '' } : { k: 'look', m: 'Contando…' }; }
       return { k: 'look', m: this.st === 'fin' ? '+' + p.g.gain + ' en esta ronda' : 'Atención a la tele' };
     }
+  };
+  K.register(Tutti);
+  K.register(class extends Tutti {
+    static get info() { return { id: 'bizarro', pal: 1, music: '', title: 'Tutti Frutti Bizarro', rule: 'Mismas reglas, categorías impresentables que cambian en cada ronda. Única vale 10; repetida, 5.', how: 'Todo tiene que empezar con la letra. Si algo está muy traído de los pelos, lo decide la votación.' }; }
+    setup() { super.setup(); this.T = { write: 90, grace: 5, vote: 25, max: 24, slow: 1.7 }; const fix = K.datos.fijas, all = Object.keys(K.datos.bizarro).filter(c => fix.indexOf(c) < 0); this.C = K.shuffle(fresh('bizarro', all, 12 - fix.length).concat(fix)); }
+    cats() { return this.C.slice(this.n * 4, this.n * 4 + 4); }
+    bank() { return this.F.map(c => K.datos.bizarro[c].filter(s => this.valid(s))); }
   });
 
   // ---------- El Chamuyo ----------
