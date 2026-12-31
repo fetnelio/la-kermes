@@ -1,0 +1,98 @@
+// El celular: manda su estado completo y dibuja lo que la tele le indica.
+K.startPad = code => {
+  const app = document.getElementById('app'), store = K.store;
+  document.body.className = 'pad';
+  let pid = store.get('pid'); if (!pid) { pid = K.uid(); store.set('pid', pid); }
+  let name = store.get('name') || '', ch = +(store.get('ch') || Math.floor(Math.random() * 8)), joined = false;
+  const me = { role: 'pad', pid, name: '', ch: 0, x: 0, y: 0, a: 0, b: 0, na: 0, nb: 0, pick: null, cmd: { i: 0, v: '' }, in: 1 };
+  let tv = null, online = false, err = 0, key = '', listing = false, fxn = null;
+  const send = () => { if (joined) net.publish(me); };
+  const net = K.connect({ role: 'pad', code, id: pid, onStatus: (ok, c) => { online = ok; if (c) err = c; render(); }, onPeers: l => { tv = l.length ? l[0].s : null; render(); } });
+  const cmd = v => { me.cmd = { i: me.cmd.i + 1, v }; send(); buzz(20); };
+  const buzz = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+  const E = K.esc, neutral = () => { me.x = me.y = 0; me.a = me.b = 0; };
+  const paint = () => app.querySelectorAll('.gi').forEach(c => K.guy(c.getContext('2d'), 60, 132, 100, +c.dataset.c, {}));
+  const guy = c => '<canvas class="gi" width="120" height="140" data-c="' + c + '"></canvas>';
+
+  function render() {
+    const mine = tv && tv.P && tv.P[pid];
+    let k, html, wire = () => {}, msg = '';
+    if (err >= 4000) { k = 'err' + err; html = '<div class="mid"><h2>' + (err === 4100 ? 'No hay conexión en vivo' : err === 4001 ? 'La sala está llena' : err === 4002 ? 'Abriste el control en otra pestaña' : 'No encontré la sala') + '</h2><p>' + (err === 4100 ? 'Entrá con tu cuenta de Claude, con acceso a esta página, y recargá.' : 'Fijate el código en la tele y volvé a entrar.') + '</p></div>'; }
+    else if (!joined) {
+      const taken = (tv && tv.taken) || [];
+      k = 'join' + ch + taken.join(); const old = document.getElementById('nm'); if (old) name = old.value;
+      html = '<form class="mid"><label for="nm">¿Cómo te llamás?</label><input id="nm" maxlength="10" autocomplete="off" value="' + E(name) + '"><p>Elegí tu personaje</p><div class="chars">' + K.chars.map((c, i) => '<button type="button" data-i="' + i + '" aria-label="' + c.n + '" aria-pressed="' + (i === ch) + '" ' + (taken.indexOf(i) >= 0 ? 'disabled' : '') + ' style="--c:' + c.c + '">' + guy(i) + '</button>').join('') + '</div><button class="go">Entrar</button><p class="msg">' + (tv ? '' : 'Esperando a la tele…') + '</p></form>';
+      k += !!tv;
+      wire = () => {
+        app.querySelectorAll('[data-i]').forEach(b => { b.onclick = () => { ch = +b.dataset.i; render(); }; });
+        app.querySelector('form').onsubmit = e => {
+          e.preventDefault(); name = document.getElementById('nm').value.trim() || K.chars[ch].n;
+          me.name = name; me.ch = ch; store.set('name', name); store.set('ch', ch); joined = true; send(); render();
+        };
+      };
+      if (old && document.activeElement === old && k !== key) setTimeout(() => { const n = document.getElementById('nm'); if (n) n.focus(); }, 0);
+    }
+    else if (!online || !tv) { k = 'off'; neutral(); html = '<div class="mid"><h2>' + (online ? 'Esperando a la tele…' : 'Reconectando…') + '</h2></div>'; }
+    else if (!mine) { k = 'wait' + tv.full; html = '<div class="mid"><h2>' + (tv.full ? 'Ya son 4. Esperá a que se libere un lugar.' : 'Entrando…') + '</h2></div>'; }
+    else {
+      const v = mine.v; msg = v.m || '';
+      document.body.style.setProperty('--me', K.chars[mine.c].c); document.body.style.setProperty('--med', K.chars[mine.c].d);
+      if (v.k !== 'lobby') listing = false;
+      const head = '<div class="mid">' + guy(mine.c) + '<h2>' + E(mine.n) + '</h2>';
+      k = mine.c + '|' + v.k + '|' + [v.cap, v.rdy, v.r, v.g, v.pl].join();
+      if (v.k === 'lobby') {
+        html = (v.cap ? '<div class="mid"><h2>' + E(mine.n) + '</h2>' : head) + '<p id="msg"></p>' + (v.cap && listing ? '<div class="menu"><button id="ls">Volver</button>' + K.cats().map(c => '<p class="ct">' + c[0] + '</p><div class="two sm">' + c[1].map(i => '<button data-v="' + i + '">' + K.games[i].info.title + '</button>').join('') + '</div>').join('') + '</div>' : v.cap ? '<div class="menu"><button class="go" data-v="corona">La Corona</button><div class="two"><button data-v="oly">Olimpíadas</button><button data-v="circo">El Circo</button><button data-v="todos">3 al azar</button><button id="ls">Elegir juego</button><button data-v="bot-">− Bot</button><button data-v="bot+">+ Bot</button></div></div>' : '<p>Cuando estén todos, arranca el primero que entró.</p>') + '</div>';
+        k += listing; wire = () => { const b = document.getElementById('ls'); if (b) b.onclick = () => { listing = !listing; render(); }; };
+      } else if (v.k === 'intro') html = head + '<p class="bigp">' + K.games[v.g].info.how + '</p>' + (v.rdy ? '<p class="bigp">¡Listo! Mirá la tele.</p>' : '<button class="go" id="rdy">¡Listo!</button>') + '</div>';
+      if (v.k === 'intro') wire = () => { const b = document.getElementById('rdy'); if (b) b.onclick = () => { me.na++; send(); buzz(20); }; };
+      else if (v.k === 'podium') html = head + '<p class="place">' + v.pl + 'º</p><p id="msg"></p>' + (v.cap ? '<button class="go" data-v="volver">Otra vuelta</button>' : '') + '</div>';
+      else if (v.k === 'look') html = head + '<p id="msg" class="bigp"></p></div>';
+      else if (v.k === 'pick') {
+        me.pick = null;
+        html = '<div class="mid pick"><h2>' + (v.tip >= 0 ? 'La bomba está en el cofre de ' + v.o[v.tip] : 'No sabés dónde está la bomba') + '</h2><p>' + (v.tip >= 0 ? 'Sólo lo ves vos. Avisá… o mentí.' : 'Preguntá. Quizás te digan la verdad.') + '</p><div class="chests n' + v.o.length + '">' + v.o.map((x, i) => '<button data-p="' + i + '" class="' + (i === v.tip ? 'bomb' : '') + '">' + x + '</button>').join('') + '</div><p>Podés cambiar hasta que elijan todos.</p></div>';
+        wire = () => app.querySelectorAll('[data-p]').forEach(b => { b.onclick = () => { me.pick = { r: v.r, v: +b.dataset.p }; send(); buzz(20); app.querySelectorAll('[data-p]').forEach(q => q.classList.toggle('on', q === b)); }; });
+      }
+      else if (v.k === 'ctl') {
+        k += v.s + v.a + v.b + v.dead;
+        const btn = (id, l) => (l ? '<div class="act" id="' + id + '"><span>' + E(l) + '</span></div>' : '');
+        html = '<div class="ctl' + (v.s ? '' : ' nost') + (v.arc ? ' arc' : '') + (v.arc === 2 ? ' lado' : '') + '">' + (v.s ? '<div id="zone"><div id="base"><div id="knob"></div></div></div>' : '') + '<div class="acts">' + btn('ba', v.a) + btn('bb', v.b) + '</div><p id="msg"></p></div>';
+        wire = () => { if (v.s) stick(); ['a', 'b'].forEach(q => { const b = document.getElementById('b' + q); if (b) press(b, q); }); };
+      }
+      document.body.classList.toggle('hot', !!v.hot); document.body.classList.toggle('arcade', !!v.arc); document.body.classList.toggle('ghost', !!v.dead);
+      if (fxn !== null && mine.f[0] !== fxn) { const f = mine.f[1]; buzz(f === 'fall' ? [120, 60, 200] : f === 'hit' ? 70 : f === 'tip' ? [40, 40, 40] : [30, 50, 30]); document.body.classList.remove('fl-fall', 'fl-good', 'fl-hit'); void document.body.offsetWidth; document.body.classList.add('fl-' + f); }
+      fxn = mine.f[0];
+    }
+    if (k !== key) {
+      if (/\|ctl\|/.test(key) && !/\|ctl\|/.test(k)) { neutral(); send(); }
+      key = k; app.innerHTML = html; paint(); wire();
+      app.querySelectorAll('[data-v]').forEach(b => { b.onclick = () => cmd(b.dataset.v); });
+    }
+    const m = document.getElementById('msg'); if (m && m.textContent !== msg) m.textContent = msg;
+  }
+
+  function press(el, q) {
+    const down = {};
+    el.addEventListener('pointerdown', e => { e.preventDefault(); down[e.pointerId] = 1; try { el.setPointerCapture(e.pointerId); } catch (x) {} me[q] = 1; me['n' + q]++; el.classList.add('on'); buzz(15); send(); });
+    const up = e => { delete down[e.pointerId]; if (Object.keys(down).length) return; me[q] = 0; el.classList.remove('on'); send(); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, up));
+  }
+  function stick() {
+    const z = document.getElementById('zone'), base = document.getElementById('base'), knob = document.getElementById('knob');
+    let id = null, ox = 0, oy = 0; const R = 62;
+    z.addEventListener('pointerdown', e => {
+      if (id !== null) return; e.preventDefault(); id = e.pointerId; try { z.setPointerCapture(id); } catch (x) {}
+      const b = z.getBoundingClientRect(); ox = e.clientX; oy = e.clientY; base.style.left = ox - b.left + 'px'; base.style.top = oy - b.top + 'px'; base.classList.add('on');
+    });
+    z.addEventListener('pointermove', e => {
+      if (e.pointerId !== id) return; let x = e.clientX - ox, y = e.clientY - oy; const l = Math.hypot(x, y);
+      if (l > R) { x *= R / l; y *= R / l; }
+      knob.style.transform = 'translate(' + x + 'px,' + y + 'px)'; me.x = Math.round(x / R * 100) / 100; me.y = Math.round(y / R * 100) / 100; send();
+    });
+    const up = e => { if (e.pointerId !== id) return; id = null; me.x = me.y = 0; knob.style.transform = ''; base.classList.remove('on'); base.style.left = base.style.top = ''; send(); };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => z.addEventListener(t, up));
+  }
+  // Si suena el teléfono o cambian de app, que el personaje no quede corriendo solo.
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { neutral(); send(); } });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  render();
+};
